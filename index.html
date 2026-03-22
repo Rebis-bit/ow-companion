@@ -1,0 +1,2699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f99e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OW Companion">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>OW Companion — Hero Intel & Team Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #0a0e17;
+  --bg-secondary: #111827;
+  --bg-card: #1a2234;
+  --bg-card-hover: #1f2b42;
+  --border: #2a3654;
+  --text-primary: #f0f4ff;
+  --text-secondary: #8899bb;
+  --text-muted: #556688;
+  --accent-orange: #f99e1a;
+  --accent-blue: #3b82f6;
+  --accent-cyan: #22d3ee;
+  --tank: #5a9bd5;
+  --damage: #e25555;
+  --support: #4ae04a;
+  --tank-bg: rgba(90,155,213,0.12);
+  --damage-bg: rgba(226,85,85,0.12);
+  --support-bg: rgba(74,224,74,0.12);
+  --tank-border: rgba(90,155,213,0.3);
+  --damage-border: rgba(226,85,85,0.3);
+  --support-border: rgba(74,224,74,0.3);
+  --danger: #ef4444;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --clip-angle: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Rajdhani', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+::selection { background: var(--accent-orange); color: #000; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* HEADER */
+.app-header {
+  background: linear-gradient(135deg, #0d1424 0%, #162038 100%);
+  border-bottom: 2px solid var(--accent-orange);
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.app-title {
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, var(--accent-orange), #fbbf24);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.app-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* NAV TABS */
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+}
+.nav-tab {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  clip-path: var(--clip-angle);
+}
+.nav-tab:hover {
+  background: rgba(249,158,26,0.08);
+  color: var(--text-primary);
+}
+.nav-tab.active {
+  background: rgba(249,158,26,0.15);
+  border-color: var(--accent-orange);
+  color: var(--accent-orange);
+}
+
+/* MAIN LAYOUT */
+.main-content { padding: 20px 24px; max-width: 1600px; margin: 0 auto; }
+
+/* WELCOME BANNER */
+.welcome-banner {
+  background: linear-gradient(135deg, rgba(249,158,26,0.06) 0%, rgba(34,211,238,0.04) 100%);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  position: relative;
+}
+.welcome-banner.hidden { display: none; }
+.welcome-title {
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+  color: var(--text-primary);
+}
+.welcome-title span { color: var(--accent-orange); }
+.welcome-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.welcome-card {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.welcome-card:hover { border-color: var(--accent-orange); background: rgba(249,158,26,0.04); }
+.welcome-card-icon { font-size: 20px; margin-bottom: 6px; }
+.welcome-card-label {
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+.welcome-card-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.welcome-dismiss {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+}
+.welcome-dismiss:hover { color: var(--text-secondary); }
+.welcome-patch {
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+}
+@media (max-width: 768px) {
+  .welcome-cards { grid-template-columns: 1fr; }
+}
+.view { display: none; }
+.view.active { display: block; }
+
+/* HERO BROWSER */
+.browser-layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+  align-items: start;
+}
+.role-filter {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.role-filter .search-box {
+  flex: 1;
+  min-width: 180px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 15px;
+  padding: 8px 14px;
+  border-radius: 4px;
+  outline: none;
+}
+.role-filter .search-box:focus { border-color: var(--accent-orange); }
+.role-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-radius: 3px;
+}
+.role-btn:hover { border-color: var(--text-secondary); color: var(--text-primary); }
+.role-btn.active-all { border-color: var(--accent-orange); color: var(--accent-orange); background: rgba(249,158,26,0.1); }
+.role-btn.active-tank { border-color: var(--tank); color: var(--tank); background: var(--tank-bg); }
+.role-btn.active-damage { border-color: var(--damage); color: var(--damage); background: var(--damage-bg); }
+.role-btn.active-support { border-color: var(--support); color: var(--support); background: var(--support-bg); }
+
+.hero-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.role-section {
+  margin-bottom: 16px;
+}
+.role-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  margin-bottom: 8px;
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-left: 3px solid;
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 0%, transparent 100%);
+}
+.role-banner.tank { border-color: var(--tank); color: var(--tank); }
+.role-banner.damage { border-color: var(--damage); color: var(--damage); }
+.role-banner.support { border-color: var(--support); color: var(--support); }
+.role-banner .role-count {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+.role-banner .role-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.role-heroes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 8px;
+}
+.hero-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 12px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  clip-path: var(--clip-angle);
+  position: relative;
+}
+.hero-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent-orange);
+  transform: translateY(-2px);
+}
+.hero-card.selected {
+  border-color: var(--accent-orange);
+  background: rgba(249,158,26,0.1);
+  box-shadow: 0 0 12px rgba(249,158,26,0.2);
+}
+.hero-card .hero-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  margin: 0 auto 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+}
+.hero-card .hero-icon.tank { background: linear-gradient(135deg, #4a8bc5, #3a6ea5); }
+.hero-card .hero-icon.damage { background: linear-gradient(135deg, #d24545, #b03030); }
+.hero-card .hero-icon.support { background: linear-gradient(135deg, #3ac03a, #2a9a2a); }
+.hero-card .hero-name {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-primary);
+}
+.hero-card .hero-role-tag {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 1px;
+}
+
+/* DETAIL SIDEBAR */
+.hero-detail {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 24px;
+  clip-path: var(--clip-angle);
+  position: sticky;
+  top: 80px;
+  min-height: 400px;
+}
+.hero-detail .empty-state {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 60px 20px;
+}
+.hero-detail .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.detail-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.detail-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+.detail-name {
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: 1px;
+}
+.detail-role-sub {
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.detail-section {
+  margin-bottom: 16px;
+}
+.detail-section-title {
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent-orange);
+  margin-bottom: 8px;
+}
+.detail-section p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 3px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.tag:hover { filter: brightness(1.2); }
+.tag.counter { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+.tag.synergy { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+.tag.strong { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+
+/* TEAM ANALYZER */
+.analyzer-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.team-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  clip-path: var(--clip-angle);
+  padding: 20px;
+}
+.team-panel-title {
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.team-panel-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+.team-panel.friendly .team-panel-title { color: var(--accent-blue); }
+.team-panel.enemy .team-panel-title { color: var(--danger); }
+
+.team-slots {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.team-slot {
+  width: 100px;
+  background: var(--bg-secondary);
+  border: 1px dashed var(--border);
+  padding: 10px 6px;
+  text-align: center;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+}
+.team-slot:hover { border-color: var(--text-muted); }
+.team-slot.filled {
+  border-style: solid;
+}
+.team-slot.filled.tank { border-color: var(--tank-border); background: var(--tank-bg); }
+.team-slot.filled.damage { border-color: var(--damage-border); background: var(--damage-bg); }
+.team-slot.filled.support { border-color: var(--support-border); background: var(--support-bg); }
+.team-slot .slot-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  margin: 0 auto 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 700;
+  background: var(--bg-card);
+  color: var(--text-muted);
+}
+.team-slot.filled .slot-icon { color: #fff; }
+.team-slot.filled .slot-icon.tank { background: linear-gradient(135deg, #4a8bc5, #3a6ea5); }
+.team-slot.filled .slot-icon.damage { background: linear-gradient(135deg, #d24545, #b03030); }
+.team-slot.filled .slot-icon.support { background: linear-gradient(135deg, #3ac03a, #2a9a2a); }
+.team-slot .slot-name {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-primary);
+}
+.team-slot .slot-role {
+  font-size: 10px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.slot-remove {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 18px;
+  height: 18px;
+  background: var(--danger);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  font-size: 11px;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.team-slot.filled:hover .slot-remove { display: flex; }
+
+.hero-picker-mini {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 5px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 4px;
+}
+.mini-hero {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  padding: 8px 4px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.1s;
+  border-radius: 3px;
+}
+.mini-hero:hover { border-color: var(--accent-orange); background: var(--bg-card-hover); }
+.mini-hero.used { opacity: 0.3; pointer-events: none; }
+.mini-hero .mh-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  margin: 0 auto 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+}
+.mini-hero .mh-name { font-size: 10px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ANALYSIS */
+.analysis-panel {
+  grid-column: 1 / -1;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  clip-path: var(--clip-angle);
+  padding: 24px;
+  margin-top: 4px;
+}
+.analysis-title {
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent-orange);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.analyze-btn {
+  background: linear-gradient(135deg, var(--accent-orange), #e08a10);
+  border: none;
+  color: #000;
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 12px 32px;
+  cursor: pointer;
+  clip-path: var(--clip-angle);
+  transition: all 0.15s;
+  margin-bottom: 20px;
+}
+.analyze-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+.analyze-btn:active { transform: translateY(0); }
+
+.analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+.analysis-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+}
+.analysis-card-title {
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.analysis-card-title .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.analysis-card ul {
+  list-style: none;
+  padding: 0;
+}
+.analysis-card li {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  padding-left: 16px;
+  position: relative;
+}
+.analysis-card li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  color: var(--accent-orange);
+}
+.switch-suggestion {
+  background: rgba(249,158,26,0.08);
+  border: 1px solid rgba(249,158,26,0.2);
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.switch-suggestion strong { color: var(--accent-orange); }
+.switch-suggestion .reason { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* EMPTY / PLACEHOLDER */
+.analysis-placeholder {
+  text-align: center;
+  padding: 40px;
+  color: var(--text-muted);
+}
+.analysis-placeholder .big-icon { font-size: 40px; margin-bottom: 10px; }
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  .browser-layout { grid-template-columns: 1fr; }
+  .hero-detail { position: static; }
+  .analyzer-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .app-header { flex-direction: column; gap: 10px; }
+  .hero-grid { grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); }
+  .main-content { padding: 12px; }
+}
+
+.picker-filter-row {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.picker-role-btn {
+  flex: 1;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 6px;
+  cursor: pointer;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: 2px;
+  transition: all 0.15s;
+}
+.picker-role-btn:hover { color: var(--text-secondary); }
+.picker-role-btn.active { border-color: var(--accent-orange); color: var(--accent-orange); }
+
+.comp-bar {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.comp-stat {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.comp-stat span { font-weight: 700; }
+.comp-stat.tank span { color: var(--tank); }
+.comp-stat.damage span { color: var(--damage); }
+.comp-stat.support span { color: var(--support); }
+
+.clear-team-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 12px;
+  padding: 4px 12px;
+  cursor: pointer;
+  border-radius: 3px;
+  float: right;
+  margin-top: -36px;
+  transition: all 0.15s;
+}
+.clear-team-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+/* MODE TOGGLE */
+.mode-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.mode-bar-label {
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+.mode-toggle {
+  display: flex;
+  gap: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.mode-btn {
+  background: var(--bg-secondary);
+  border: none;
+  color: var(--text-muted);
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 1px;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+}
+.mode-btn:not(:last-child) { border-right: 1px solid var(--border); }
+.mode-btn:hover { color: var(--text-secondary); }
+.mode-btn.active {
+  background: rgba(249,158,26,0.15);
+  color: var(--accent-orange);
+}
+.mode-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+.slot-role-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.slot-role-label.tank { color: var(--tank); }
+.slot-role-label.damage { color: var(--damage); }
+.slot-role-label.support { color: var(--support); }
+.slot-role-label.flex { color: var(--text-muted); }
+.team-slot.active-slot {
+  border-color: var(--accent-orange) !important;
+  border-style: solid !important;
+  box-shadow: 0 0 8px rgba(249,158,26,0.2);
+}
+.me-btn {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 20px;
+  height: 20px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  color: var(--text-muted);
+  transition: all 0.15s;
+  z-index: 2;
+}
+.me-btn:hover { border-color: var(--accent-orange); color: var(--accent-orange); }
+.me-btn.is-me {
+  background: var(--accent-orange);
+  border-color: var(--accent-orange);
+  color: #000;
+  box-shadow: 0 0 6px rgba(249,158,26,0.4);
+}
+.team-slot.im-playing {
+  box-shadow: 0 0 0 2px var(--accent-orange), 0 0 12px rgba(249,158,26,0.15);
+}
+.my-briefing {
+  background: linear-gradient(135deg, rgba(249,158,26,0.08) 0%, rgba(59,130,246,0.06) 100%);
+  border: 1px solid rgba(249,158,26,0.25);
+  border-radius: 6px;
+  padding: 18px;
+  margin-bottom: 8px;
+}
+.my-briefing-title {
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent-orange);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.my-briefing-item {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.my-briefing-item:last-child { border-bottom: none; }
+.my-briefing-item strong { color: var(--text-primary); }
+.my-briefing-item .priority-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 3px;
+  margin-right: 6px;
+}
+.priority-tag.do { background: rgba(34,197,94,0.15); color: #4ade80; }
+.priority-tag.avoid { background: rgba(239,68,68,0.15); color: #f87171; }
+.priority-tag.combo { background: rgba(249,158,26,0.15); color: var(--accent-orange); }
+.priority-tag.watch { background: rgba(139,92,246,0.15); color: #a78bfa; }
+.synergy-combo-card {
+  background: var(--bg-secondary);
+  border: 1px solid rgba(34,197,94,0.2);
+  border-left: 3px solid var(--success);
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin-bottom: 6px;
+}
+.synergy-combo-card .combo-heroes {
+  font-weight: 700;
+  font-size: 13px;
+  color: #4ade80;
+  margin-bottom: 3px;
+}
+.synergy-combo-card .combo-name {
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 3px;
+}
+.synergy-combo-card .combo-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.mirror-note {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-top: 6px;
+}
+.onboarding-strip {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, rgba(249,158,26,0.05) 0%, rgba(59,130,246,0.05) 100%);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.onboarding-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+.onboarding-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(249,158,26,0.15);
+  color: var(--accent-orange);
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.onboarding-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+.onboarding-text strong {
+  color: var(--text-primary);
+}
+@media (max-width: 768px) {
+  .onboarding-strip { flex-direction: column; gap: 10px; }
+}
+
+/* MAPS VIEW */
+.maps-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.map-list-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+.map-mode-group { margin-bottom: 12px; }
+.map-mode-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  margin-bottom: 6px;
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  border-left: 3px solid var(--accent-cyan);
+  background: linear-gradient(90deg, rgba(34,211,238,0.06) 0%, transparent 100%);
+}
+.map-mode-banner .mml { flex:1; height:1px; background:var(--border); }
+.map-item {
+  padding: 10px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.map-item:hover { border-color: var(--accent-orange); background: var(--bg-card-hover); }
+.map-item.active { border-color: var(--accent-orange); background: rgba(249,158,26,0.1); }
+.map-item .map-name { font-size: 14px; font-weight: 600; }
+.map-item .map-mode-tag { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+.map-detail-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  clip-path: var(--clip-angle);
+  padding: 24px;
+  position: sticky;
+  top: 80px;
+}
+.map-detail-header { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.map-detail-name {
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.map-detail-meta {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.map-detail-meta span {
+  display: inline-block;
+  padding: 2px 8px;
+  background: rgba(34,211,238,0.1);
+  border: 1px solid rgba(34,211,238,0.2);
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-right: 6px;
+}
+.map-section { margin-bottom: 18px; }
+.map-section-title {
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--accent-orange);
+  margin-bottom: 8px;
+}
+.map-section p { font-size: 14px; line-height: 1.65; color: var(--text-secondary); }
+.map-hero-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.map-hero-role-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  width: 50px;
+  flex-shrink: 0;
+  padding-top: 5px;
+}
+.map-hero-role-label.tank { color: var(--tank); }
+.map-hero-role-label.damage { color: var(--damage); }
+.map-hero-role-label.support { color: var(--support); }
+.map-hero-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.map-hero-chip {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.1s;
+}
+.map-hero-chip:hover { filter: brightness(1.2); }
+.map-hero-chip.tank { background:var(--tank-bg); border:1px solid var(--tank-border); color:var(--tank); }
+.map-hero-chip.damage { background:var(--damage-bg); border:1px solid var(--damage-border); color:var(--damage); }
+.map-hero-chip.support { background:var(--support-bg); border:1px solid var(--support-border); color:var(--support); }
+.map-hero-chip.threat { background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.25); color:#f87171; }
+.map-strat-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+}
+.map-strat-card .strat-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.map-strat-card .strat-label.atk { color: var(--accent-orange); }
+.map-strat-card .strat-label.def { color: var(--accent-blue); }
+.map-strat-card .strat-label.gen { color: var(--accent-cyan); }
+.map-strat-card p { font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
+@media (max-width: 1024px) {
+  .maps-layout { grid-template-columns: 1fr; }
+  .map-detail-panel { position: static; }
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div>
+    <div class="app-title">OW Companion</div>
+    <div class="app-subtitle">Hero Intel & Team Analyzer</div>
+  </div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-view="heroes">Heroes</button>
+    <button class="nav-tab" data-view="analyzer">Team Analyzer</button>
+    <button class="nav-tab" data-view="maps">Maps</button>
+  </nav>
+</header>
+
+<main class="main-content">
+  <!-- WELCOME BANNER -->
+  <div class="welcome-banner" id="welcome-banner">
+    <button class="welcome-dismiss" onclick="dismissWelcome()" title="Dismiss">✕</button>
+    <div class="welcome-title">Welcome to <span>OW Companion</span> — your mid-match co-pilot</div>
+    <div class="welcome-cards">
+      <div class="welcome-card" onclick="goToTab('heroes')">
+        <div class="welcome-card-icon">🎯</div>
+        <div class="welcome-card-label">Heroes</div>
+        <div class="welcome-card-desc">Browse all 50 heroes. Click any hero for counters, synergies, tips, and what they're strong against.</div>
+      </div>
+      <div class="welcome-card" onclick="goToTab('analyzer')">
+        <div class="welcome-card-icon">📊</div>
+        <div class="welcome-card-label">Team Analyzer</div>
+        <div class="welcome-card-desc">Build your team and/or the enemy team. Mark your hero with ★ for personalized advice. Works with even 1 hero.</div>
+      </div>
+      <div class="welcome-card" onclick="goToTab('maps')">
+        <div class="welcome-card-icon">🗺️</div>
+        <div class="welcome-card-label">Maps</div>
+        <div class="welcome-card-desc">See who to play on each map, who to watch out for, and attack/defense strategy breakdowns.</div>
+      </div>
+    </div>
+    <div class="welcome-patch">Data current as of March 10, 2026 mid-season patch · Sources: Blizzard official stats, OWCS pro data, Mobalytics</div>
+  </div>
+
+  <!-- HERO BROWSER VIEW -->
+  <div id="heroes-view" class="view active">
+    <div class="role-filter">
+      <input class="search-box" type="text" placeholder="Search heroes..." id="hero-search">
+      <button class="role-btn active-all" data-role="all">All</button>
+      <button class="role-btn" data-role="tank">Tank</button>
+      <button class="role-btn" data-role="damage">Damage</button>
+      <button class="role-btn" data-role="support">Support</button>
+    </div>
+    <div class="browser-layout">
+      <div class="hero-grid" id="hero-grid"></div>
+      <div class="hero-detail" id="hero-detail">
+        <div class="empty-state">
+          <div class="icon">🎯</div>
+          <div>Select a hero to view intel</div>
+          <div style="font-size:12px;margin-top:6px">Counters, synergies, tips & more</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEAM ANALYZER VIEW -->
+  <div id="analyzer-view" class="view">
+    <div class="mode-bar">
+      <div class="mode-bar-label">Mode</div>
+      <div class="mode-toggle">
+        <button class="mode-btn active" onclick="setMode('5v5')">5v5</button>
+        <button class="mode-btn" onclick="setMode('6v6')">6v6</button>
+      </div>
+      <div class="mode-desc" id="mode-desc">1 Tank, 2 DPS, 2 Support per team</div>
+    </div>
+    <div class="onboarding-strip">
+      <div class="onboarding-step">
+        <div class="onboarding-num">1</div>
+        <div class="onboarding-text"><strong>Add heroes</strong> to your team, the enemy team, or both — even just 1 works. Hit the <strong>★ star</strong> on your hero for personal tips</div>
+      </div>
+      <div class="onboarding-step">
+        <div class="onboarding-num">2</div>
+        <div class="onboarding-text"><strong>Hit Analyze</strong> to get counters, switch suggestions, and focus targets</div>
+      </div>
+      <div class="onboarding-step">
+        <div class="onboarding-num">3</div>
+        <div class="onboarding-text"><strong>Swap mid-match</strong> — update heroes as the game changes and re-analyze</div>
+      </div>
+    </div>
+    <div class="analyzer-layout">
+      <div class="team-panel friendly" id="friendly-panel">
+        <div class="team-panel-title">🛡 Your Team</div>
+        <div class="team-panel-subtitle">Click a slot to add a hero · ★ = mark your hero</div>
+        <button class="clear-team-btn" onclick="clearTeam('friendly')">Clear</button>
+        <div class="team-slots" id="friendly-slots"></div>
+        <div class="comp-bar" id="friendly-comp"></div>
+        <div class="picker-filter-row" id="friendly-filter"></div>
+        <div class="hero-picker-mini" id="friendly-picker"></div>
+      </div>
+      <div class="team-panel enemy" id="enemy-panel">
+        <div class="team-panel-title">⚔ Enemy Team</div>
+        <div class="team-panel-subtitle">Click a slot, then pick a hero</div>
+        <button class="clear-team-btn" onclick="clearTeam('enemy')">Clear</button>
+        <div class="team-slots" id="enemy-slots"></div>
+        <div class="comp-bar" id="enemy-comp"></div>
+        <div class="picker-filter-row" id="enemy-filter"></div>
+        <div class="hero-picker-mini" id="enemy-picker"></div>
+      </div>
+      <div class="analysis-panel" id="analysis-panel">
+        <div class="analysis-title">
+          <span>📊</span> Matchup Analysis
+        </div>
+        <button class="analyze-btn" onclick="runAnalysis()">Analyze Matchup</button>
+        <div id="analysis-results">
+          <div class="analysis-placeholder">
+            <div class="big-icon">📊</div>
+            <div>Add at least 1 hero above, then hit Analyze</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAPS VIEW -->
+  <div id="maps-view" class="view">
+    <div class="maps-layout">
+      <div class="map-list-panel" id="map-list"></div>
+      <div class="map-detail-panel" id="map-detail">
+        <div class="empty-state">
+          <div class="icon">🗺️</div>
+          <div>Select a map to see hero picks, threats & strategy</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ============================================================
+// HERO DATABASE
+// ============================================================
+const HEROES = [
+  // TANKS
+  { name:"D.Va", role:"tank", subrole:"Initiator", icon:"DV",
+    counters:["Zarya","Symmetra","Mei","Domina"],
+    counteredBy:["Zarya","Symmetra","Roadhog","Domina","Reaper"],
+    synergies:["Genji","Tracer","Winston","Kiriko","Lúcio"],
+    strongVs:["Pharah","Ashe","Junkrat","Hanzo","Echo"],
+    tips:"S-TIER TANK. Defense Matrix shuts down key cooldowns (Biotic Nade, Dynamite, projectile ults). Initiator passive heals while airborne but no longer at full HP and reduced to 60 HP (March 10 patch). Boosters CD nerfed from 3.5→4s — manage engages more carefully. Still essential for contesting aerial threats and peeling.",
+    playstyle:"Flexible dive tank with strong peel. Eats projectile abilities. Meta-defining alongside Sigma. OWCS S-tier." },
+  { name:"Doomfist", role:"tank", subrole:"Initiator", icon:"DF",
+    counters:["Sombra","Bastion","Cassidy","Roadhog"],
+    counteredBy:["Sombra","Cassidy","Roadhog","Bastion","Reaper"],
+    synergies:["Ana","Kiriko","Tracer","Genji","Sombra"],
+    strongVs:["Widowmaker","Hanzo","Zenyatta","Ana"],
+    tips:"High risk, high reward. Engage with Meteor Strike or Seismic Slam, use Power Block to build empowered Rocket Punch. Needs healer coordination to survive engages.",
+    playstyle:"Aggressive dive tank that disrupts backlines. Feast or famine — either gets kills or feeds ult charge." },
+  { name:"Domina", role:"tank", subrole:"Stalwart", icon:"DO",
+    counters:["Bastion","Roadhog","Symmetra","Junkrat"],
+    counteredBy:["Bastion","Roadhog","Symmetra","Reaper","Zarya"],
+    synergies:["Ashe","Widowmaker","Sojourn","Ana","Baptiste"],
+    strongVs:["Pharah","Echo","Genji","Tracer","D.Va"],
+    tips:"A-TIER. First true poke tank since Sigma. Segmented Barrier Array forces enemies to break individual panels. Crystal Charge zones areas. Sonic Repulsors stun on wall impact. Reconstruction passive rewards aggressive ability use. Ult cost increased 12% (Feb 24 patch) — build ult more carefully. Symmetra and Bastion beam/shred through her barriers hard.",
+    playstyle:"Long-range zone controller. Excels on sightline-heavy maps. Slightly below Sigma in flexibility on open maps per OWCS data." },
+  { name:"Hazard", role:"tank", subrole:"Initiator", icon:"HZ",
+    counters:["Pharah","Echo","Widowmaker"],
+    counteredBy:["Reaper","Bastion","Roadhog","Mei"],
+    synergies:["Lúcio","Brigitte","Reaper","Mei","Junkrat"],
+    strongVs:["Tracer","Genji","Venture","Sombra"],
+    tips:"A-TIER. Moved from Stalwart to Initiator subrole (March 10 patch) — now heals while airborne instead of knockback resist. Brawl tank with crowd control. Downpour immobilizes enemies. Best on tight maps and chokes. The subrole change means he plays more aggressively with aerial engages now.",
+    playstyle:"Close-range brawler who thrives in chaotic, tight fights. Subrole shift to Initiator rewards more aggressive aerial play." },
+  { name:"Junker Queen", role:"tank", subrole:"Stalwart", icon:"JQ",
+    counters:["Pharah","Widowmaker","Echo"],
+    counteredBy:["Ana","Bastion","Reaper","Roadhog"],
+    synergies:["Lúcio","Kiriko","Genji","Tracer","Brigitte"],
+    strongVs:["Reinhardt","Roadhog","Zenyatta","Mercy"],
+    tips:"Wound passive provides self-sustain through aggression. Commanding Shout enables team dives. Anti-nade from Ana destroys her sustain — be aware. Rampage is a fight-winning ultimate.",
+    playstyle:"Aggressive brawl tank. Sustains through dealing damage. Wants to close distance fast and stay in the fight." },
+  { name:"Mauga", role:"tank", subrole:"Bruiser", icon:"MG",
+    counters:["Ana","Bastion","Zenyatta"],
+    counteredBy:["Ana","Reaper","Bastion","Roadhog"],
+    synergies:["Lúcio","Baptiste","Junkrat","Brigitte"],
+    strongVs:["Winston","D.Va","Genji","Tracer"],
+    tips:"Dual chainguns overheat, so manage firing. Cardiac Overdrive sustains your team during brawls. Overrun charges through enemies. Cage Fight ult traps enemies — combo with AoE damage. Bruiser passive gives crit damage reduction and speed boost at low HP.",
+    playstyle:"Walking war machine. High sustain brawler who wants prolonged fights. Weak to anti-heal." },
+  { name:"Orisa", role:"tank", subrole:"Bruiser", icon:"OR",
+    counters:["Genji","Tracer","D.Va"],
+    counteredBy:["Bastion","Reaper","Symmetra","Roadhog"],
+    synergies:["Baptiste","Junkrat","Mei","Sigma","Bastion"],
+    strongVs:["Genji","Winston","Tracer","Doomfist"],
+    tips:"Fortify grants massive damage reduction. Javelin Spin blocks projectiles. Terra Surge pulls and damages. Strong against dive but slow — gets kited by mobile poke comps. Bruiser passive gives move speed at critical HP.",
+    playstyle:"Immovable anchor tank. Extremely durable but lacks mobility. Best on defense or tight maps." },
+  { name:"Ramattra", role:"tank", subrole:"Stalwart", icon:"RA",
+    counters:["Genji","Tracer","Venture"],
+    counteredBy:["Bastion","Reaper","Ana","Roadhog"],
+    synergies:["Ana","Lúcio","Junkrat","Mei","Baptiste"],
+    strongVs:["Winston","Genji","Tracer","Doomfist"],
+    tips:"A-TIER. Buffed March 10: Void Barrier CD 13→12s, Annihilation DPS 30→35. Nemesis Form with Stalwart passive (knockback/slow resist) makes him an unstoppable juggernaut on objectives. Ravenous Vortex slows and pulls airborne enemies. Switch forms based on range. Stronger than ever post-buff.",
+    playstyle:"Dual-form tank. Poke at range in Omnic form, brawl up close in Nemesis form. Buffed and rising in the meta." },
+  { name:"Reinhardt", role:"tank", subrole:"Stalwart", icon:"RE",
+    counters:["Pharah","Junkrat","Bastion","Reaper"],
+    counteredBy:["Pharah","Bastion","Reaper","Junkrat","Mei"],
+    synergies:["Ana","Lúcio","Brigitte","Ashe","Cassidy"],
+    strongVs:["Genji","Tracer","Cassidy"],
+    tips:"Classic brawl tank. Shield signals team to group behind you. Pin is high risk — use at close range. Firestrike builds ult fast. Earthshatter wins fights. Struggles against heroes that outrange or kite him.",
+    playstyle:"The definitive frontline anchor. Dominates when he closes distance. Needs speed boost or strong heals to engage." },
+  { name:"Roadhog", role:"tank", subrole:"Bruiser", icon:"RH",
+    counters:["D.Va","Winston","Doomfist","Wrecking Ball"],
+    counteredBy:["Ana","Reaper","Bastion","Zarya"],
+    synergies:["Ana","Junkrat","Mei","Cassidy","Zenyatta"],
+    strongVs:["D.Va","Winston","Doomfist","Tracer"],
+    tips:"C-TIER. Buffed March 10: Scrap Gun pellet damage 6.5→7. Bruiser passive now triggers below 50% HP (was critical only) — bigger window for move speed bonus. Hook combo kills most squishies. Take a Breather gives massive self-heal. Still considered a 'selfish' tank — provides zero team utility. Feeds ult charge when hooked targets survive. Ana anti-nade destroys him.",
+    playstyle:"Pick-focused tank. Stronger post-buff but still lacks team utility compared to Sigma/D.Va. Works in uncoordinated ladder games." },
+  { name:"Sigma", role:"tank", subrole:"Stalwart", icon:"SI",
+    counters:["Tracer","Genji","D.Va"],
+    counteredBy:["Symmetra","Bastion","Roadhog","Reaper","Doomfist"],
+    synergies:["Ashe","Widowmaker","Sojourn","Hanzo","Ana","Baptiste"],
+    strongVs:["Pharah","Junkrat","Echo","Tracer"],
+    tips:"S-TIER — #1 TANK. Stalwart passive (40% knockback/slow resist) eliminated his biggest weakness. Highest pick rate among tanks in Diamond+ ranked. Experimental Barrier is repositionable. Kinetic Grasp absorbs damage for shields. Accretion stuns. Gravitic Flux is fight-winning. Dominates poke on sightline maps like Gibraltar and Circuit Royal per OWCS data. Weak to beam heroes (Symmetra, Zarya) who bypass his shield.",
+    playstyle:"THE meta tank. Controls space with ranged pressure and barriers. Per Blizzard data, highest pick rate and most stable win rate among all tanks." },
+  { name:"Winston", role:"tank", subrole:"Initiator", icon:"WI",
+    counters:["Roadhog","Bastion","Reaper","Mei"],
+    counteredBy:["Roadhog","Bastion","Reaper","Mei"],
+    synergies:["D.Va","Genji","Tracer","Kiriko","Lúcio"],
+    strongVs:["Widowmaker","Hanzo","Ana","Zenyatta","Mercy"],
+    tips:"Dive the backline, drop bubble, cleave squishies. Primal Rage for stalling or environmental kills. Initiator passive heals while airborne. Needs coordinated follow-up from team to get value.",
+    playstyle:"Dive enabler. Isolates backline targets and creates chaos. Demands team coordination." },
+  { name:"Wrecking Ball", role:"tank", subrole:"Initiator", icon:"WB",
+    counters:["Sombra","Roadhog","Bastion","Mei","Cassidy"],
+    counteredBy:["Sombra","Roadhog","Bastion","Mei","Cassidy"],
+    synergies:["Tracer","Genji","Sombra","Lúcio","Kiriko"],
+    strongVs:["Widowmaker","Hanzo","Ana","Zenyatta"],
+    tips:"Roll through enemies to displace, slam for AoE, use shields for survivability. Minefield zones areas. Extremely hard to kill with good movement. Weak to CC and hack.",
+    playstyle:"Hyper-mobile disruption tank. Creates chaos, stalls objectives. Plays almost independently of team." },
+  { name:"Zarya", role:"tank", subrole:"Bruiser", icon:"ZA",
+    counters:["D.Va","Winston","Genji","Tracer","Sigma"],
+    counteredBy:["Pharah","Echo","Bastion","Widowmaker","Reaper"],
+    synergies:["Genji","Hanzo","Tracer","Ana","Kiriko"],
+    strongVs:["D.Va","Winston","Roadhog","Genji","Sigma"],
+    tips:"A-TIER. Bruiser passive now triggers below 50% HP (March 10) — much larger window for +20% move speed and -25% crit damage. This makes high-energy Zarya a mobile threat who can chase or retreat, which was previously impossible. Bubble timing builds energy. Graviton Surge combos with nearly every DPS ult. Beam damage bypasses Sigma/Domina barriers — strong meta counter.",
+    playstyle:"Scaling bruiser. Weak early, devastating at high charge. Bruiser subrole buff made her significantly more viable. Rising in the meta." },
+
+  // DAMAGE
+  { name:"Anran", role:"damage", subrole:"Flanker", icon:"AN",
+    counters:["Widowmaker","Cassidy","Soldier: 76"],
+    counteredBy:["Widowmaker","Cassidy","Ashe","Sojourn"],
+    synergies:["Genji","Tracer","D.Va","Winston","Kiriko"],
+    strongVs:["Reinhardt","Zarya","Zenyatta","Mercy"],
+    tips:"A-TIER. Buffed March 10: Inferno Rush now auto-climbs ledges and +20% jump height — much smoother engage. Also buffed Feb 24: Dancing Blaze distance increased. Ignition passive burns enemies, Fan the Flames doubles burn damage. Vermillion Revival lets you ult on death. Flanker passive (+75 HP from health packs). Settled near 50% win rate after buffs per Blizzard data.",
+    playstyle:"Aggressive burst-damage flanker. Burns enemies over time. Unique death-defying ultimate. Stronger after successive buffs." },
+  { name:"Ashe", role:"damage", subrole:"Sharpshooter", icon:"AS",
+    counters:["Genji","D.Va","Winston"],
+    counteredBy:["Genji","D.Va","Winston","Sombra","Tracer"],
+    synergies:["Mercy","Ana","Sigma","Domina","Reinhardt"],
+    strongVs:["Pharah","Echo","Junkrat","Bastion","Zenyatta","Mercy"],
+    tips:"S-TIER DPS. Currently outclassing Widowmaker in versatility per OWCS data. Dynamite provides massive value against grouped brawl comps — shoot midair for instant detonation. Coach Gun for self-peel. B.O.B. is essentially a 6th teammate. Sharpshooter passive reduces Coach Gun CD on crits. Dominant on sightline maps like Gibraltar, Circuit Royal.",
+    playstyle:"The most versatile hitscan. Dynamite + B.O.B. give her tools Widowmaker doesn't have. S-tier across competitive data." },
+  { name:"Bastion", role:"damage", subrole:"Specialist", icon:"BA",
+    counters:["Genji","D.Va","Sombra"],
+    counteredBy:["Genji","Sombra","Tracer","Widowmaker","Hanzo"],
+    synergies:["Sigma","Reinhardt","Orisa","Baptiste","Mercy"],
+    strongVs:["Reinhardt","Roadhog","Orisa","Mauga","Sigma","Domina"],
+    tips:"A-TIER. Risen due to Specialist passive (reload speed on elims) enabling continuous suppressive fire. Shreds barriers — devastating against the Sigma/Domina meta. Configuration: Assault melts tanks. Artillery ult covers huge areas. Strong on defense but predictable on attack. Dominant in 6v6 where he's considered overpowered vs squishier tanks.",
+    playstyle:"Barrier-shredding powerhouse. Devastating when pocketed. Risen in meta as a counter to barrier tanks." },
+  { name:"Cassidy", role:"damage", subrole:"Sharpshooter", icon:"CA",
+    counters:["Pharah","Echo","Widowmaker"],
+    counteredBy:["Pharah","Echo","Widowmaker","Tracer","Genji"],
+    synergies:["Ana","Reinhardt","Sigma","Mercy","Baptiste"],
+    strongVs:["Tracer","Genji","Reaper","Doomfist","flankers"],
+    tips:"Magnetic Grenade sticks to enemies. Combat Roll reloads and repositions. Deadeye zones or kills. Great at peeling for supports against flankers. Sharpshooter passive helps with mobility cooldowns.",
+    playstyle:"Anti-flanker hitscan. Punishes divers and protects backline. Solid but outranged by Ashe/Widow." },
+  { name:"Echo", role:"damage", subrole:"Recon", icon:"EC",
+    counters:["Widowmaker","Ashe","Soldier: 76","hitscan"],
+    counteredBy:["Widowmaker","Ashe","Soldier: 76","Cassidy","hitscan"],
+    synergies:["D.Va","Winston","Genji","Mercy","Kiriko"],
+    strongVs:["Reinhardt","Roadhog","tanks","Bastion"],
+    tips:"Sticky Bombs deal massive burst. Focusing Beam executes low-HP targets (under 50%). Duplicate copies enemy hero with fast ult charge — game-changing. Recon passive reveals low-HP enemies through walls. Vulnerable to hitscan.",
+    playstyle:"Aerial burst damage dealer. Duplication ult can swing entire fights. Glass cannon." },
+  { name:"Emre", role:"damage", subrole:"Specialist", icon:"EM",
+    counters:["Widowmaker","Pharah"],
+    counteredBy:["Tracer","Genji","D.Va","Winston"],
+    synergies:["Sigma","Reinhardt","Ana","Baptiste","Domina"],
+    strongVs:["Reinhardt","Roadhog","Orisa","Mauga"],
+    tips:"B-TIER. Buffed March 10: Altered Vitals trigger 4.5→4s (faster regen). Also buffed Feb 24: primary fire damage increased, settled near 50% win rate. Burst rifle with scope for precision. Siphon Blaster gives life steal and mobility. Cyber Frag bounces for area denial. Override Protocol ult is devastating. Good damage but lacks vertical mobility that top-tier DPS have.",
+    playstyle:"Versatile run-and-gun soldier. Strong at multiple ranges with good self-sustain. B-tier per OWCS analysis — solid but not meta-defining." },
+  { name:"Freja", role:"damage", subrole:"Recon", icon:"FR",
+    counters:["Mei","Bastion","Torbjörn"],
+    counteredBy:["Widowmaker","Ashe","Cassidy","hitscan"],
+    synergies:["D.Va","Winston","Kiriko","Ana","Genji"],
+    strongVs:["supports","Mercy","Zenyatta"],
+    tips:"Bounty hunter playstyle — excels at tracking and finishing targets. Recon passive reveals low-HP enemies through walls. Strong complementary pick in dive comps. Found her niche after initial balance struggles.",
+    playstyle:"Target-hunting damage dealer. Tracks down weakened enemies and finishes them off." },
+  { name:"Genji", role:"damage", subrole:"Flanker", icon:"GE",
+    counters:["Winston","Zarya","Mei","Symmetra","Moira"],
+    counteredBy:["Winston","Zarya","Mei","Moira","Symmetra"],
+    synergies:["Ana","Zarya","D.Va","Winston","Mercy"],
+    strongVs:["Widowmaker","Hanzo","Zenyatta","Ana","Bastion"],
+    tips:"Deflect returns projectiles. Swift Strike resets on kills. Dragonblade with Nano is devastating. Flanker passive means health packs heal more. High skill ceiling — requires discipline to not feed.",
+    playstyle:"High-mobility assassin. Targets backline, deflects key abilities, combos with Nano Blade." },
+  { name:"Hanzo", role:"damage", subrole:"Sharpshooter", icon:"HA",
+    counters:["D.Va","Winston","Genji","dive"],
+    counteredBy:["D.Va","Winston","Genji","Tracer","dive"],
+    synergies:["Zarya","Reinhardt","Ana","Sigma","Domina"],
+    strongVs:["Bastion","Reinhardt","Roadhog","Orisa","Sigma"],
+    tips:"Storm Arrows shred barriers and tanks. Sonic Arrow gives wall hacks. Dragonstrike combos with Graviton. Sharpshooter passive reduces move cooldowns on crits. Inconsistent but deadly when hitting shots.",
+    playstyle:"Projectile sniper. One-shots with headshots. Pairs amazingly with Graviton Surge." },
+  { name:"Junkrat", role:"damage", subrole:"Specialist", icon:"JR",
+    counters:["Pharah","Widowmaker","Ashe","long-range"],
+    counteredBy:["Pharah","Widowmaker","Ashe","Echo"],
+    synergies:["Reinhardt","Orisa","Zarya","Baptiste","Ana"],
+    strongVs:["Reinhardt","Sigma","Orisa","tanks","Bastion"],
+    tips:"Grenades bounce for area denial. Steel Trap controls chokes. Concussion Mine for mobility and peel. RIP-Tire zones areas. Specialist passive gives reload speed on elims. Dominant in tight spaces.",
+    playstyle:"Chaos-creating spam damage. Excels at choke control and barrier breaking. Weak at range." },
+  { name:"Mei", role:"damage", subrole:"Specialist", icon:"ME",
+    counters:["Tracer","Genji","Sombra","flankers"],
+    counteredBy:["Pharah","Echo","Widowmaker","Ashe"],
+    synergies:["Reinhardt","Zarya","Reaper","Ana","Lúcio"],
+    strongVs:["Winston","Doomfist","Wrecking Ball","Genji","Tracer"],
+    tips:"Ice Wall splits teams. Blizzard combos with AoE ults. Cryo-Freeze buys time. Slow effect is devastating for brawl. Specialist passive gives reload speed on elims. Strong counter to dive tanks.",
+    playstyle:"Area denial and crowd control. Splits teams with walls and slows everything." },
+  { name:"Pharah", role:"damage", subrole:"Recon", icon:"PH",
+    counters:["Widowmaker","Ashe","Soldier: 76","Cassidy","hitscan"],
+    counteredBy:["Widowmaker","Ashe","Soldier: 76","Cassidy","hitscan"],
+    synergies:["Mercy","Juno","Echo","Lúcio","D.Va"],
+    strongVs:["Reinhardt","Junkrat","Reaper","Mei","Symmetra"],
+    tips:"Airborne = danger. Mercy pocket makes her oppressive. Barrage is high risk/high reward. Concussive Blast for boops. Recon passive reveals low-HP enemies. Countered hard by hitscan — switch if they counter you.",
+    playstyle:"Aerial bombardier. Dominant when unchecked, but shut down by hitscan heroes." },
+  { name:"Reaper", role:"damage", subrole:"Flanker", icon:"RP",
+    counters:["Widowmaker","Ashe","Pharah","long-range"],
+    counteredBy:["Widowmaker","Ashe","Pharah","Cassidy"],
+    synergies:["Lúcio","Ana","Reinhardt","Zarya","Moira"],
+    strongVs:["Winston","Roadhog","Reinhardt","Orisa","tanks"],
+    tips:"Life steal on damage keeps him alive. Wraith Form is your escape — don't engage without it. Shadow Step for flanking. Death Blossom combos with Graviton. Flanker passive means health packs heal more. Tank buster.",
+    playstyle:"Close-range tank shredder. Life steal sustain. Dominates in brawls and tight spaces." },
+  { name:"Sojourn", role:"damage", subrole:"Sharpshooter", icon:"SJ",
+    counters:["D.Va","Winston","Genji","Sombra"],
+    counteredBy:["D.Va","Winston","Sombra","Tracer"],
+    synergies:["Ana","Mercy","Sigma","Domina","Baptiste"],
+    strongVs:["Pharah","Echo","Bastion","Zenyatta","Mercy"],
+    tips:"S-TIER DPS. Sharpshooter passive reduces Power Slide CD on crits — with good aim, slide is almost always available, making her nearly uncatchable. Railgun charge from primary fire enables one-shot alt-fire kills. Disruptor Shot zones areas. Overclock provides infinite railgun charge. Per OWCS/ExitLag analysis, her kit defines the current meta.",
+    playstyle:"THE meta hitscan DPS. Oppressive with good aim. Sharpshooter passive makes her the most mobile hitscan in the game. S-tier across all sources." },
+  { name:"Soldier: 76", role:"damage", subrole:"Specialist", icon:"76",
+    counters:["Genji","D.Va","Winston"],
+    counteredBy:["Genji","D.Va","Tracer"],
+    synergies:["Ana","Reinhardt","Sigma","Mercy","Baptiste"],
+    strongVs:["Pharah","Echo","Mercy","supports"],
+    tips:"Self-sufficient with Biotic Field. Sprint enables rotations. Helix Rockets for burst. Tactical Visor is auto-aim. Specialist passive gives reload speed on elims. Reliable and beginner-friendly.",
+    playstyle:"Self-sufficient all-rounder. Consistent damage at all ranges. Solid in any comp." },
+  { name:"Sombra", role:"damage", subrole:"Recon", icon:"SO",
+    counters:["long-range","Pharah"],
+    counteredBy:["long-range","Pharah","Cassidy","Torbjörn"],
+    synergies:["D.Va","Winston","Tracer","Genji","dive"],
+    strongVs:["Doomfist","Wrecking Ball","supports","Zenyatta"],
+    tips:"Hack disables abilities — devastating vs ability-reliant heroes. EMP removes shields and hacks all nearby enemies. Stealth for positioning. Translocator for escape. Recon passive reveals low-HP targets.",
+    playstyle:"Infiltrator and disruptor. Disables key targets. Changes how the enemy has to play." },
+  { name:"Symmetra", role:"damage", subrole:"Specialist", icon:"SY",
+    counters:["Pharah","Widowmaker","long-range"],
+    counteredBy:["Pharah","Widowmaker","Ashe","Echo"],
+    synergies:["Reinhardt","Zarya","Lúcio","Mei","Brigitte"],
+    strongVs:["D.Va","Winston","Genji","Sigma","Domina"],
+    tips:"S-TIER. Risen dramatically because her beam scaling exploits the barrier-heavy tank meta (Sigma/Domina). Beam ramps up and bypasses barriers. Turrets slow and damage. Teleporter enables team flanks. Specialist passive gives reload speed on elims. THE counter to the current tank meta.",
+    playstyle:"Close-range beam DPS. Nightmare for Sigma and Domina. S-tier in current barrier-heavy meta per competitive data." },
+  { name:"Torbjörn", role:"damage", subrole:"Specialist", icon:"TB",
+    counters:["Pharah","Widowmaker","long-range"],
+    counteredBy:["Pharah","Widowmaker","Ashe","Echo"],
+    synergies:["Reinhardt","Sigma","Bastion","Baptiste","Ana"],
+    strongVs:["Tracer","Genji","Sombra","flankers"],
+    tips:"Turret provides automatic area denial. Overcharge gives personal armor and attack speed. Molten Core is incredible zone control. Specialist passive gives reload speed on elims. Turret struggles vs. long-range spam.",
+    playstyle:"Defensive area denial. Turret provides consistent damage. Strong on defense maps." },
+  { name:"Tracer", role:"damage", subrole:"Flanker", icon:"TR",
+    counters:["Cassidy","Roadhog","Torbjörn","Mei"],
+    counteredBy:["Cassidy","Roadhog","Torbjörn","Mei","Brigitte"],
+    synergies:["D.Va","Winston","Zarya","Kiriko","Lúcio"],
+    strongVs:["Widowmaker","Ana","Zenyatta","Mercy"],
+    tips:"S-TIER DPS. Queen of dive. Flanker passive (+75 HP from health packs) gives her total independence — no need for healer attention. Blinks are your life. Recall undoes last 3 seconds. Pulse Bomb sticks for kills. Per OWCS/ExitLag analysis, she remains the best flanking hitscan, outclassing Reaper in the same niche. Stay unpredictable, farm supports.",
+    playstyle:"THE dive DPS. Hyper-mobile, independent, high skill ceiling. S-tier per competitive data — defines dive compositions." },
+  { name:"Vendetta", role:"damage", subrole:"Flanker", icon:"VE",
+    counters:["Pharah","Widowmaker","long-range"],
+    counteredBy:["Pharah","Widowmaker","Ashe","Cassidy"],
+    synergies:["Ana","Lúcio","D.Va","Winston","Zarya"],
+    strongVs:["Reinhardt","Zenyatta","Sigma","Ana"],
+    tips:"S-TIER DPS. Highest win rate (54%) in Diamond+ per Blizzard data despite nerfs. March 10 adjustment: Raging Storm moved Major→Minor (damage 35→30), Siphoning Strike moved Minor→Major (lifesteal 30→40%). First melee DPS. Hard light greatsword cleaves multiple enemies. Players have mastered her Flanker engagement timing. Flanker passive (+75 HP from health packs).",
+    playstyle:"Melee assassin. Gets in close, cleaves multiple enemies. Highest win rate DPS in the game per official stats. S-tier." },
+  { name:"Venture", role:"damage", subrole:"Flanker", icon:"VN",
+    counters:["Cassidy","Mei","Roadhog"],
+    counteredBy:["Cassidy","Mei","Roadhog","Sombra"],
+    synergies:["D.Va","Winston","Lúcio","Kiriko","Ana"],
+    strongVs:["Widowmaker","Hanzo","Ana","supports"],
+    tips:"Burrow underground for mobility and escape. Surface for AoE damage. Highly mobile and hard to pin down. Flanker passive means health packs heal more.",
+    playstyle:"Mobile flanker who burrows to engage and escape. Hard to pin down." },
+  { name:"Widowmaker", role:"damage", subrole:"Sharpshooter", icon:"WM",
+    counters:["D.Va","Winston","Genji","Tracer","dive"],
+    counteredBy:["D.Va","Winston","Genji","Tracer","dive"],
+    synergies:["Mercy","Ana","Sigma","Domina","Ashe"],
+    strongVs:["Pharah","supports","Zenyatta","Ana","Mercy"],
+    tips:"One-shot headshots at any range. Venom Mine for flanker detection. Grapple for positioning. Infra-Sight gives team wall hacks. Sharpshooter passive. Can single-handedly win games but needs space.",
+    playstyle:"Pure sniper. Highest skill ceiling in the game. Dominates when given space and sight lines." },
+
+  // SUPPORT
+  { name:"Ana", role:"support", subrole:"Tactician", icon:"AN",
+    counters:["D.Va","Genji","Winston","Tracer","dive"],
+    counteredBy:["D.Va","Genji","Winston","Tracer","dive"],
+    synergies:["Reinhardt","Zarya","Genji","Roadhog","Sigma"],
+    strongVs:["Roadhog","Mauga","Junker Queen","self-heal"],
+    tips:"S-TIER SUPPORT. Biotic Grenade (anti-heal) is one of the best abilities in the game — shuts down Roadhog, Mauga, JQ self-sustain. Sleep Dart removes players from fights for 5s. Nano Boost combos with Blade, Visor, Dragonblade for team-wipe potential. Tactician passive retains 25% ult charge. Per OWCS analysis, consistently one of the most impactful supports at all levels.",
+    playstyle:"High-skill playmaker support. Anti-nade and sleep dart are fight-defining. S-tier alongside Kiriko and Lúcio." },
+  { name:"Baptiste", role:"support", subrole:"Tactician", icon:"BP",
+    counters:["Genji","Tracer","flankers"],
+    counteredBy:["Sombra","Widowmaker","Hanzo"],
+    synergies:["Sigma","Domina","Ashe","Bastion","Soldier: 76"],
+    strongVs:["Genji","Tracer","dive","Doomfist"],
+    tips:"Immortality Field prevents deaths — game-saving. Amplification Matrix doubles damage and healing. Regenerative Burst heals over time. Strong self-peel with Exo Boots. Tactician passive retains ult charge.",
+    playstyle:"Defensive powerhouse. Prevents deaths with Immortality. Amplification Matrix wins poke fights." },
+  { name:"Brigitte", role:"support", subrole:"Guardian", icon:"BR",
+    counters:["Pharah","Echo","Widowmaker","long-range"],
+    counteredBy:["Pharah","Echo","Widowmaker","Bastion"],
+    synergies:["Reinhardt","Zarya","Reaper","Lúcio","Mei"],
+    strongVs:["Tracer","Genji","Doomfist","flankers"],
+    tips:"Shield Bash stuns. Whip Shot boops. Repair Pack heals from range. Rally provides overhealth. Inspire passive heals team when you hit enemies. Best anti-flanker support.",
+    playstyle:"Frontline support. Peels for team against dive. Enables brawl compositions." },
+  { name:"Illari", role:"support", subrole:"Guardian", icon:"IL",
+    counters:["Genji","Tracer","dive"],
+    counteredBy:["Widowmaker","Ashe","Sombra"],
+    synergies:["Sigma","Reinhardt","Ashe","Cassidy","Domina"],
+    strongVs:["Pharah","Echo","Genji","flankers"],
+    tips:"B-TIER (nerfed March 10). Solar Rifle secondary max resource 3.5→3s. Summer Solstice attack speed 30%→20%. Sunburn damage 70→50. Still has 54.4% win rate in Diamond+ but low pick rate — she's a map-dependent spike hero, not a generalist. Pylon provides passive healing. Captive Sun detonates enemies. High damage for a support but less reliable than Kiriko/Lúcio.",
+    playstyle:"Damage-dealing support. Nerfed but still high win rate on specific maps. Spike pick, not a generalist." },
+  { name:"Jetpack Cat", role:"support", subrole:"Tactician", icon:"JC",
+    counters:["Widowmaker","Ashe","hitscan"],
+    counteredBy:["Widowmaker","Ashe","Cassidy","Sojourn","hitscan"],
+    synergies:["D.Va","Winston","Genji","Tracer","dive"],
+    strongVs:["Reinhardt","Roadhog","ground-based"],
+    tips:"A-TIER (was S-tier, nerfed heavily). Ban rates hit 80.7% in Korea pre-nerf. Feb 24: Territorial and Claws Out perks nerfed. March 10: Territorial REMOVED, Claws Out moved Minor→Major, new Ulterior Motive perk (15% healing→fuel). Still strong — permanent flight and Lifeline ally transport are unique. Biotic Pawjectiles heal and damage. Purr is AoE heal + knockback. Tactician passive retains ult charge. Less dominant in 1v1 duels post-nerfs.",
+    playstyle:"Aerial support. Nerfed but still powerful. Unique flight and ally transport. Falls off against hitscan-heavy comps." },
+  { name:"Juno", role:"support", subrole:"Guardian", icon:"JU",
+    counters:["Genji","Tracer","dive"],
+    counteredBy:["Widowmaker","Ashe","Sombra","hitscan"],
+    synergies:["Pharah","Echo","D.Va","Winston","dive"],
+    strongVs:["Reinhardt","brawl","ground-based"],
+    tips:"Mars tech support with futuristic abilities. Mediblaster heals allies and damages foes. Strong pairing with aerial and mobile heroes. Guardian passive.",
+    playstyle:"Mobile support from Mars. Enables aerial play and dive compositions." },
+  { name:"Kiriko", role:"support", subrole:"Guardian", icon:"KI",
+    counters:["Widowmaker","Sombra","long-range"],
+    counteredBy:["Widowmaker","Sombra","Tracer"],
+    synergies:["Genji","Tracer","D.Va","Winston","Sigma"],
+    strongVs:["Ana","Zarya","Reinhardt","crowd control"],
+    tips:"S-TIER SUPPORT. Must-pick. Protection Suzu cleanses debuffs and grants brief invulnerability — counters Ana anti-nade, Zarya grav, and many ults. Swift Step teleports to allies (no longer self-cleanses per Season 1 patch). Kunai headshots deal massive damage. Kitsune Rush speeds up team. Guardian passive. Per OWCS data, one of the most impactful supports in the game.",
+    playstyle:"Swiss-army-knife support. Cleanses, teleports, damages, speeds up team. S-tier — defines the meta alongside Lúcio." },
+  { name:"Lifeweaver", role:"support", subrole:"Guardian", icon:"LW",
+    counters:["Tracer","Genji","dive"],
+    counteredBy:["Ana","Sombra","Widowmaker"],
+    synergies:["Reinhardt","Zarya","Bastion","Soldier: 76","Baptiste"],
+    strongVs:["Roadhog","Doomfist","burst damage"],
+    tips:"Healing Blossom is strong single-target healing. Petal Platform creates high ground. Life Grip pulls allies to safety. Tree of Life ult heals in huge AoE. Guardian passive.",
+    playstyle:"Protective support. Repositions allies, creates high ground, and saves teammates from danger." },
+  { name:"Lúcio", role:"support", subrole:"Tactician", icon:"LU",
+    counters:["Sombra","Mei","slow effects"],
+    counteredBy:["Sombra","Mei","Brigitte"],
+    synergies:["Reinhardt","D.Va","Winston","Genji","Tracer"],
+    strongVs:["Reinhardt","Zarya","brawl","deathball"],
+    tips:"S-TIER SUPPORT. Speed boost enables engages and disengages — almost mandatory in current fast meta. Sound Barrier is fight-winning defensive ult. Boop for environmental kills (huge on Ilios, Nepal). Wall ride for survival. Tactician passive retains up to 25% ult charge after using Sound Barrier. Accelerates heavy Stalwart tanks to the objective per OWCS analysis.",
+    playstyle:"THE enabler support. Speed boost defines engages. S-tier — pairs with both dive and brawl. Essential in current meta." },
+  { name:"Mercy", role:"support", subrole:"Guardian", icon:"MY",
+    counters:["Widowmaker","Sombra","flankers"],
+    counteredBy:["Widowmaker","Sombra","Tracer","Genji"],
+    synergies:["Pharah","Ashe","Widowmaker","Sojourn","Echo"],
+    strongVs:["Reinhardt","brawl","slow comps"],
+    tips:"Damage boost is her biggest value — pocket hitscan players. Resurrect is game-changing but risky. Guardian Angel for mobility. Valkyrie enables team healing. Guardian passive.",
+    playstyle:"Pocket healer. Damage boost amplifies key DPS. Resurrect brings back teammates." },
+  { name:"Mizuki", role:"support", subrole:"Guardian", icon:"MZ",
+    counters:["Widowmaker","long-range"],
+    counteredBy:["Widowmaker","Ashe","dive","Tracer"],
+    synergies:["Reinhardt","Zarya","Mei","Lúcio","Brigitte"],
+    strongVs:["Pharah","projectile-based","Junkrat"],
+    tips:"B-TIER. Buffed March 10: Remedy Aura radius 10→12m, degeneration time 2→1.75s. Started at 53% win rate per Blizzard data (Week 1). Spirit Glaive bounces off walls for damage. Healing Kasa chain-heals up to 3 allies. Katashiro Return gives recall mobility. Binding Chain tethers enemies. Kekkai Sanctuary absorbs enemy projectiles — strong vs spam comps.",
+    playstyle:"Versatile support with projectile denial. Buffed and improving. Good in brawl and anti-spam compositions." },
+  { name:"Moira", role:"support", subrole:"Guardian", icon:"MO",
+    counters:["Pharah","Echo","Widowmaker","long-range"],
+    counteredBy:["Pharah","Echo","Widowmaker","Ana"],
+    synergies:["Reinhardt","Zarya","Reaper","Lúcio","Mei"],
+    strongVs:["Genji","Tracer","flankers","Winston"],
+    tips:"Biotic Grasp heals and drains. Fade gives invulnerable escape. Biotic Orb for burst healing or damage. Coalescence heals and damages in a line. Can't miss — point and heal. Strong against dive.",
+    playstyle:"Low-skill floor healer. Consistent healing output. Strong in brawl. Self-sufficient against flankers." },
+  { name:"Wuyang", role:"support", subrole:"Guardian", icon:"WY",
+    counters:["Widowmaker","long-range"],
+    counteredBy:["Widowmaker","Ashe","Cassidy","dive"],
+    synergies:["Reinhardt","Zarya","Reaper","Mei","Lúcio"],
+    strongVs:["Reinhardt","brawl","tanks"],
+    tips:"Water healing from Wuxing University. Soothing water abilities for sustained healing. Guardian passive. Brother of Anran. Solid mid-tier support with fun gameplay. Even perk win rates show good balance.",
+    playstyle:"Sustained healer with water abilities. Well-balanced and reliable support." },
+  { name:"Zenyatta", role:"support", subrole:"Tactician", icon:"ZE",
+    counters:["D.Va","Winston","Genji","Tracer","dive"],
+    counteredBy:["D.Va","Winston","Genji","Tracer","Sombra","dive"],
+    synergies:["D.Va","Winston","Genji","Ana","Sigma"],
+    strongVs:["Roadhog","Reinhardt","Zarya","Mauga"],
+    tips:"A-TIER (statistical outlier). 53.7% win rate in GM per Blizzard data — high-skill players use Tactician passive (retains 25% ult charge) to dominate ult economy. Discord Orb (+25% damage on target) is one of the strongest abilities in the game. Harmony Orb provides steady healing. Transcendence counters damage ults. Extremely vulnerable to dive — if enemy runs Tracer/Genji/Winston, swap off immediately.",
+    playstyle:"Glass cannon support. Discord amplifies team damage. Dominant at GM level but extremely fragile. High risk, high reward." }
+];
+
+const ROLE_COLORS = { tank: '#5a9bd5', damage: '#e25555', support: '#4ae04a' };
+const ROLE_BGS = { tank: 'tank', damage: 'damage', support: 'support' };
+
+// ============================================================
+// STATE
+// ============================================================
+let selectedHero = null;
+let filterRole = 'all';
+let searchText = '';
+let gameMode = '5v5'; // '5v5' or '6v6'
+let friendlyTeam = [null, null, null, null, null];
+let enemyTeam = [null, null, null, null, null];
+let activePickerTeam = null;
+let activePickerSlot = null;
+let pickerFilter = { friendly: 'tank', enemy: 'tank' };
+let myHeroSlot = null; // index of the slot the user is playing
+
+// SYNERGY COMBOS — actionable plays, not just pairings
+const SYNERGY_COMBOS = [
+  { heroes:["Ana","Genji"], name:"Nano Blade", play:"Ana saves Nano Boost for Genji's Dragonblade. Genji calls when he has ult, Ana Nanos as he dashes in. Can team-wipe if timed right. Genji: dash→slash→dash resets on kill." },
+  { heroes:["Ana","Reinhardt"], name:"Nano Rein", play:"Ana Nanos Reinhardt during a speed-boosted engage. Rein swings through the enemy team with +50% damage and damage reduction. Best after Earthshatter lands." },
+  { heroes:["Ana","Sojourn"], name:"Nano Railgun", play:"Nano Sojourn during Overclock. She gets infinite charged railgun shots + Nano damage boost. Can one-shot any hero in the game with a charged headshot." },
+  { heroes:["Zarya","Genji"], name:"Grav Blade", play:"Zarya Gravitons, Genji Dragonblades into the clump. Enemies can't escape either ult. Genji slashes through the grouped enemies. One of the most reliable team-wipe combos in the game." },
+  { heroes:["Zarya","Hanzo"], name:"Grav Dragon", play:"Zarya Gravitons, Hanzo fires Dragonstrike through the grav. Enemies are pulled into the dragon's path and can't escape. Hanzo can fire from safety." },
+  { heroes:["Zarya","Tracer"], name:"Grav Bomb", play:"Zarya Gravitons, Tracer Pulse Bombs the clump. Even if Pulse Bomb doesn't kill everyone, the grav holds them in its radius. Tracer can also farm the grav'd targets." },
+  { heroes:["Zarya","Junkrat"], name:"Grav Tire", play:"Zarya Gravitons, Junkrat sends RIP-Tire into the clump. Enemies are grouped and can't shoot the tire while being pulled. Nearly guaranteed team-wipe." },
+  { heroes:["D.Va","Winston"], name:"Dive Duo", play:"Winston leaps in, D.Va boosts with him. Both focus the same backline target (usually a support). Winston bubbles, D.Va matrixes key cooldowns. Peel out together if the fight turns." },
+  { heroes:["D.Va","Tracer"], name:"Dive Peel", play:"D.Va peels for Tracer by eating cooldowns aimed at her (anti-nade, flashbang). Tracer draws attention, D.Va cleans up or matrixes the counter-play." },
+  { heroes:["Reinhardt","Lúcio"], name:"Speed Engage", play:"Lúcio speed boosts Reinhardt into the enemy team. Close the gap fast, then Rein swings or pins. Lúcio switches to heals once Rein is in melee range. Classic brawl engage." },
+  { heroes:["Reinhardt","Ana"], name:"Nano Shatter", play:"Ana Nanos Reinhardt, he Earthshatters the stunned enemy team and swings through them. Or: Rein shatters first, Ana Nanos him to clean up. Either order works." },
+  { heroes:["Sigma","Ashe"], name:"Poke Duo", play:"Sigma holds barrier to create space, Ashe shoots from behind it. When Sigma uses Gravitic Flux to lift enemies, Ashe Dynamites the group. Long-range synergy that dominates open maps." },
+  { heroes:["Sigma","Sojourn"], name:"Barrier Railgun", play:"Sigma shields Sojourn while she charges railgun. Sojourn uses the safe space to land charged headshots. Sigma's Accretion stun sets up free railgun shots." },
+  { heroes:["Kiriko","Genji"], name:"Cleanse + Blade", play:"Kiriko uses Protection Suzu to cleanse debuffs off Genji mid-Dragonblade (anti-nade, sleep). Swift Step lets her follow Genji's dives to keep healing him. Kitsune Rush speeds up his blade swings." },
+  { heroes:["Kiriko","Tracer"], name:"Dive Cleanse", play:"Kiriko Swift Steps to Tracer when she's in trouble in the backline. Suzu can save Tracer from burst damage or anti-nade. Kiriko can also finish kills Tracer starts with kunai headshots." },
+  { heroes:["Lúcio","D.Va"], name:"Dive Speed", play:"Lúcio speed boosts D.Va's dive engages, making her harder to react to. Sound Barrier combos with D.Va bomb — team pushes in with shields during Self-Destruct." },
+  { heroes:["Mercy","Ashe"], name:"Pocket Ashe", play:"Mercy damage boosts Ashe. Boosted Viper shots kill faster, and boosted Dynamite does devastating burn damage. Mercy can also rez Ashe if she gets picked. B.O.B. also gets damage boosted." },
+  { heroes:["Mercy","Pharah"], name:"Pharmercy", play:"Mercy pockets Pharah in the air with damage boost and heals. Pharah becomes extremely hard to kill with constant heals. Mercy uses Guardian Angel to stay mobile. Classic but still effective if the enemy lacks hitscan." },
+  { heroes:["Mercy","Sojourn"], name:"Pocket Sojourn", play:"Mercy damage boosts Sojourn. Boosted railgun can one-shot even tanks with a headshot. Mercy stays behind cover, boosts when Sojourn is lined up for a shot." },
+  { heroes:["Mercy","Widowmaker"], name:"Pocket Widow", play:"Mercy damage boosts Widowmaker. Boosted fully-charged headshot kills any hero in the game. Mercy stays out of sight, boosts for the key shots." },
+  { heroes:["Ana","Roadhog"], name:"Anti + Hook", play:"Ana anti-nades an enemy, Roadhog hooks them. Anti-nade prevents healing, hook pulls them into one-shot range. Even if the hook doesn't kill, anti-nade ensures the target dies." },
+  { heroes:["Zenyatta","D.Va"], name:"Discord Dive", play:"Zenyatta Discords a target, D.Va dives them. +25% damage from Discord means D.Va's burst kills faster. Call out Discord targets so D.Va knows who to focus." },
+  { heroes:["Zenyatta","Winston"], name:"Discord Leap", play:"Zenyatta Discords a backline support, Winston leaps onto them. The Discord damage amp makes Winston's cleave lethal. Zen stays back and orbs from safety." },
+  { heroes:["Brigitte","Tracer"], name:"Rally Dive", play:"Brigitte uses Rally to give Tracer overhealth before she dives. The extra HP makes Tracer significantly harder to one-shot. Brig can also Whip Shot anyone chasing Tracer." },
+  { heroes:["Lúcio","Reinhardt"], name:"Beat + Shatter", play:"Lúcio Sound Barriers the team, Reinhardt charges in with overhealth and Earthshatters. The team is protected from counter-damage during the engage." },
+  { heroes:["Sombra","D.Va"], name:"EMP Dive", play:"Sombra EMPs the enemy team (removes shields, hacks everyone), D.Va Self-Destructs into the hacked team. Enemies can't use abilities to escape the bomb." },
+  { heroes:["Domina","Ashe"], name:"Barrier Poke", play:"Domina places segmented barriers to create angles for Ashe. Crystal Charge zones enemies out while Ashe shoots. Long-range control comp that dominates sightline maps." },
+  { heroes:["Domina","Widowmaker"], name:"Zone Snipe", play:"Domina's barriers create safe angles for Widowmaker. Sonic Repulsors peel flankers off Widow. Panopticon ult traps enemies in Widow's sightline." },
+  { heroes:["Jetpack Cat","D.Va"], name:"Aerial Duo", play:"Both heroes are airborne. Jetpack Cat heals D.Va from above during dives. Lifeline can tow D.Va for surprise aerial engages. Purr knockback peels for D.Va on retreat." },
+  { heroes:["Vendetta","Ana"], name:"Nano Vendetta", play:"Ana Nanos Vendetta as she dives. Nano's +50% damage on her cleaving greatsword hits multiple enemies for devastating damage. Siphoning Strike lifesteal keeps her alive during Nano." },
+  { heroes:["Anran","Kiriko"], name:"Fire Rush", play:"Anran Inferno Rushes in and ignites enemies. Kiriko Kitsune Rush speeds up Anran's attack rate for faster burn stacking. Suzu cleanses Anran if she gets CC'd mid-dive." }
+];
+
+// 5v5 Role Queue slot definitions: role-locked
+const SLOTS_5V5 = [
+  { role: 'tank', label: 'Tank' },
+  { role: 'damage', label: 'DPS 1' },
+  { role: 'damage', label: 'DPS 2' },
+  { role: 'support', label: 'Sup 1' },
+  { role: 'support', label: 'Sup 2' },
+];
+// 6v6 Open Queue: 6 flex slots
+const SLOTS_6V6 = [
+  { role: 'flex', label: 'Slot 1' },
+  { role: 'flex', label: 'Slot 2' },
+  { role: 'flex', label: 'Slot 3' },
+  { role: 'flex', label: 'Slot 4' },
+  { role: 'flex', label: 'Slot 5' },
+  { role: 'flex', label: 'Slot 6' },
+];
+
+function getSlotDefs() {
+  return gameMode === '5v5' ? SLOTS_5V5 : SLOTS_6V6;
+}
+
+function setMode(mode) {
+  if (mode === gameMode) return;
+  gameMode = mode;
+  // Reset teams to new slot count
+  const slotCount = mode === '5v5' ? 5 : 6;
+  friendlyTeam = Array(slotCount).fill(null);
+  enemyTeam = Array(slotCount).fill(null);
+  activePickerTeam = null;
+  activePickerSlot = null;
+  myHeroSlot = null;
+  // Update UI
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.mode-btn[onclick="setMode('${mode}')"]`).classList.add('active');
+  document.getElementById('mode-desc').textContent = mode === '5v5'
+    ? '1 Tank, 2 DPS, 2 Support per team'
+    : '6 players, no role restrictions';
+  renderTeamPanel('friendly');
+  renderTeamPanel('enemy');
+  document.getElementById('analysis-results').innerHTML = `<div class="analysis-placeholder"><div class="big-icon">📊</div><div>Add at least 1 hero above, then hit Analyze</div></div>`;
+}
+
+// ============================================================
+// HERO BROWSER
+// ============================================================
+function getInitials(name) {
+  if (name === "Soldier: 76") return "76";
+  if (name === "D.Va") return "DV";
+  if (name === "Junker Queen") return "JQ";
+  if (name === "Wrecking Ball") return "WB";
+  if (name === "Jetpack Cat") return "JC";
+  return name.substring(0, 2).toUpperCase();
+}
+
+function renderHeroGrid() {
+  const grid = document.getElementById('hero-grid');
+  const filtered = HEROES.filter(h => {
+    if (filterRole !== 'all' && h.role !== filterRole) return false;
+    if (searchText && !h.name.toLowerCase().includes(searchText.toLowerCase())) return false;
+    return true;
+  });
+
+  // Group by role in display order
+  const roleOrder = ['tank', 'damage', 'support'];
+  const roleLabels = { tank: 'Tank', damage: 'Damage', support: 'Support' };
+  const grouped = {};
+  roleOrder.forEach(r => { grouped[r] = []; });
+  filtered.forEach(h => { if (grouped[h.role]) grouped[h.role].push(h); });
+
+  let html = '';
+  roleOrder.forEach(role => {
+    const heroes = grouped[role];
+    if (heroes.length === 0) return;
+    html += `<div class="role-section">
+      <div class="role-banner ${role}">
+        ${roleLabels[role]}
+        <span class="role-count">${heroes.length}</span>
+        <div class="role-line"></div>
+      </div>
+      <div class="role-heroes-grid">
+        ${heroes.map(h => `
+          <div class="hero-card ${selectedHero && selectedHero.name === h.name ? 'selected' : ''}"
+               onclick="selectHero('${h.name}')">
+            <div class="hero-icon ${h.role}">${getInitials(h.name)}</div>
+            <div class="hero-name">${h.name}</div>
+            <div class="hero-role-tag">${h.subrole}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  });
+
+  grid.innerHTML = html;
+}
+
+function selectHero(name) {
+  const hero = HEROES.find(h => h.name === name);
+  if (!hero) return;
+  selectedHero = hero;
+  renderHeroGrid();
+  renderHeroDetail();
+}
+
+function renderHeroDetail() {
+  const el = document.getElementById('hero-detail');
+  if (!selectedHero) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">🎯</div><div>Select a hero to view intel</div></div>`;
+    return;
+  }
+  const h = selectedHero;
+  el.innerHTML = `
+    <div class="detail-header">
+      <div class="detail-icon" style="background:linear-gradient(135deg, ${ROLE_COLORS[h.role]}, ${ROLE_COLORS[h.role]}cc)">${getInitials(h.name)}</div>
+      <div>
+        <div class="detail-name">${h.name}</div>
+        <div class="detail-role-sub">${h.role} — ${h.subrole}</div>
+      </div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Playstyle</div>
+      <p>${h.playstyle}</p>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Tips</div>
+      <p>${h.tips}</p>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Strong Against</div>
+      <div class="tag-list">${h.strongVs.map(t => `<span class="tag strong" onclick="trySelectHero('${t}')">${t}</span>`).join('')}</div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Countered By</div>
+      <div class="tag-list">${h.counteredBy.map(t => `<span class="tag counter" onclick="trySelectHero('${t}')">${t}</span>`).join('')}</div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Best Synergies</div>
+      <div class="tag-list">${h.synergies.map(t => `<span class="tag synergy" onclick="trySelectHero('${t}')">${t}</span>`).join('')}</div>
+    </div>
+  `;
+}
+
+function trySelectHero(name) {
+  const hero = HEROES.find(h => h.name === name);
+  if (hero) selectHero(name);
+}
+
+// ============================================================
+// TEAM ANALYZER
+// ============================================================
+function renderTeamPanel(teamKey) {
+  const team = teamKey === 'friendly' ? friendlyTeam : enemyTeam;
+  const slotsEl = document.getElementById(`${teamKey}-slots`);
+  const compEl = document.getElementById(`${teamKey}-comp`);
+  const slotDefs = getSlotDefs();
+
+  slotsEl.innerHTML = team.map((hero, i) => {
+    const slotDef = slotDefs[i];
+    const isActive = activePickerTeam === teamKey && activePickerSlot === i;
+    const roleLabelClass = slotDef.role === 'flex' ? 'flex' : slotDef.role;
+
+    if (hero) {
+      const isMe = teamKey === 'friendly' && myHeroSlot === i;
+      return `<div class="team-slot filled ${hero.role} ${isActive ? 'active-slot' : ''} ${isMe ? 'im-playing' : ''}" onclick="activateSlot('${teamKey}', ${i})">
+        <button class="slot-remove" onclick="event.stopPropagation();removeFromTeam('${teamKey}',${i})">✕</button>
+        ${teamKey === 'friendly' ? `<button class="me-btn ${isMe ? 'is-me' : ''}" onclick="event.stopPropagation();setMyHero(${i})" title="${isMe ? 'This is you' : 'Click to mark as your hero'}">★</button>` : ''}
+        <div class="slot-role-label ${roleLabelClass}">${slotDef.label}</div>
+        <div class="slot-icon ${hero.role}">${getInitials(hero.name)}</div>
+        <div class="slot-name">${hero.name}</div>
+        <div class="slot-role">${hero.subrole}</div>
+      </div>`;
+    }
+    return `<div class="team-slot ${isActive ? 'active-slot' : ''}" onclick="activateSlot('${teamKey}', ${i})">
+      <div class="slot-role-label ${roleLabelClass}">${slotDef.label}</div>
+      <div class="slot-icon">+</div>
+      <div class="slot-name" style="color:var(--text-muted)">Empty</div>
+      <div class="slot-role">${slotDef.role === 'flex' ? 'Any role' : slotDef.role}</div>
+    </div>`;
+  }).join('');
+
+  const tanks = team.filter(h => h && h.role === 'tank').length;
+  const dps = team.filter(h => h && h.role === 'damage').length;
+  const sups = team.filter(h => h && h.role === 'support').length;
+  compEl.innerHTML = `
+    <div class="comp-stat tank">Tank: <span>${tanks}</span></div>
+    <div class="comp-stat damage">DPS: <span>${dps}</span></div>
+    <div class="comp-stat support">Sup: <span>${sups}</span></div>
+  `;
+  renderPicker(teamKey);
+}
+
+function activateSlot(teamKey, slotIdx) {
+  activePickerTeam = teamKey;
+  activePickerSlot = slotIdx;
+  renderTeamPanel(teamKey);
+}
+
+function renderPicker(teamKey) {
+  const filterEl = document.getElementById(`${teamKey}-filter`);
+  const pickerEl = document.getElementById(`${teamKey}-picker`);
+  const team = teamKey === 'friendly' ? friendlyTeam : enemyTeam;
+
+  // Only block heroes already on THIS team (mirror picks across teams are legal)
+  const sameTeamNames = team.filter(Boolean).map(h => h.name);
+
+  // In 5v5 mode, if a slot is active, auto-filter to that slot's role
+  const slotDefs = getSlotDefs();
+  let lockedRole = null;
+  if (gameMode === '5v5' && activePickerTeam === teamKey && activePickerSlot !== null) {
+    const slotDef = slotDefs[activePickerSlot];
+    if (slotDef && slotDef.role !== 'flex') {
+      lockedRole = slotDef.role;
+    }
+  }
+
+  const pf = lockedRole || pickerFilter[teamKey];
+
+  if (lockedRole) {
+    // Show locked role indicator instead of filter buttons
+    const roleColor = ROLE_COLORS[lockedRole];
+    filterEl.innerHTML = `<div style="font-size:13px;color:${roleColor};font-weight:600;letter-spacing:0.5px;text-transform:uppercase;">Showing ${lockedRole} heroes (role-locked slot)</div>`;
+  } else {
+    filterEl.innerHTML = ['tank','damage','support'].map(r =>
+      `<button class="picker-role-btn ${pf===r?'active':''}" onclick="setPickerFilter('${teamKey}','${r}')">${r === 'damage' ? 'DPS' : r.charAt(0).toUpperCase() + r.slice(1)}</button>`
+    ).join('');
+  }
+
+  const filtered = HEROES.filter(h => {
+    if (h.role !== pf) return false;
+    return true;
+  });
+
+  pickerEl.innerHTML = filtered.map(h => {
+    const used = sameTeamNames.includes(h.name);
+    return `<div class="mini-hero ${used?'used':''}" onclick="addToTeam('${teamKey}','${h.name}')">
+      <div class="mh-icon" style="background:linear-gradient(135deg, ${ROLE_COLORS[h.role]}, ${ROLE_COLORS[h.role]}cc)">${getInitials(h.name)}</div>
+      <div class="mh-name">${h.name}</div>
+    </div>`;
+  }).join('');
+}
+
+function setPickerFilter(teamKey, role) {
+  pickerFilter[teamKey] = role;
+  renderPicker(teamKey);
+}
+
+function addToTeam(teamKey, heroName) {
+  const team = teamKey === 'friendly' ? friendlyTeam : enemyTeam;
+  const hero = HEROES.find(h => h.name === heroName);
+  if (!hero) return;
+
+  // Block duplicates on the SAME team only (mirror picks across teams are allowed)
+  if (team.filter(Boolean).some(h => h.name === heroName)) return;
+
+  // In 5v5 mode, enforce role lock on slots
+  const slotDefs = getSlotDefs();
+
+  // Determine target slot
+  let slotIdx = null;
+
+  if (activePickerTeam === teamKey && activePickerSlot !== null && team[activePickerSlot] === null) {
+    // User clicked a specific slot — validate role if 5v5
+    const slotDef = slotDefs[activePickerSlot];
+    if (gameMode === '5v5' && slotDef.role !== 'flex' && slotDef.role !== hero.role) {
+      // Wrong role for this slot — find the right slot instead
+      slotIdx = findSlotForRole(team, slotDefs, hero.role);
+    } else {
+      slotIdx = activePickerSlot;
+    }
+  } else {
+    // Auto-find the right slot
+    if (gameMode === '5v5') {
+      slotIdx = findSlotForRole(team, slotDefs, hero.role);
+    } else {
+      slotIdx = team.indexOf(null);
+    }
+  }
+
+  if (slotIdx === null || slotIdx === -1) return; // no valid slot
+
+  if (teamKey === 'friendly') friendlyTeam[slotIdx] = hero;
+  else enemyTeam[slotIdx] = hero;
+
+  // Auto-advance to next empty slot
+  const updatedTeam = teamKey === 'friendly' ? friendlyTeam : enemyTeam;
+  const nextEmpty = updatedTeam.indexOf(null);
+  if (nextEmpty !== -1) {
+    activePickerSlot = nextEmpty;
+    activePickerTeam = teamKey;
+  } else {
+    activePickerSlot = null;
+  }
+
+  renderTeamPanel('friendly');
+  renderTeamPanel('enemy');
+}
+
+function findSlotForRole(team, slotDefs, role) {
+  // Find first empty slot that matches this role
+  for (let i = 0; i < slotDefs.length; i++) {
+    if (team[i] === null && (slotDefs[i].role === role || slotDefs[i].role === 'flex')) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function removeFromTeam(teamKey, idx) {
+  if (teamKey === 'friendly') {
+    friendlyTeam[idx] = null;
+    if (myHeroSlot === idx) myHeroSlot = null;
+  }
+  else enemyTeam[idx] = null;
+  renderTeamPanel('friendly');
+  renderTeamPanel('enemy');
+}
+
+function setMyHero(idx) {
+  myHeroSlot = (myHeroSlot === idx) ? null : idx; // toggle
+  renderTeamPanel('friendly');
+}
+
+function clearTeam(teamKey) {
+  const slotCount = gameMode === '5v5' ? 5 : 6;
+  if (teamKey === 'friendly') { friendlyTeam = Array(slotCount).fill(null); myHeroSlot = null; }
+  else enemyTeam = Array(slotCount).fill(null);
+  activePickerSlot = null;
+  activePickerTeam = null;
+  renderTeamPanel('friendly');
+  renderTeamPanel('enemy');
+}
+
+// ============================================================
+// ANALYSIS ENGINE
+// ============================================================
+function runAnalysis() {
+  const friendly = friendlyTeam.filter(Boolean);
+  const enemy = enemyTeam.filter(Boolean);
+  const resultsEl = document.getElementById('analysis-results');
+
+  if (friendly.length === 0 && enemy.length === 0) {
+    resultsEl.innerHTML = `<div class="analysis-placeholder"><div class="big-icon">⚠️</div><div>Add at least 1 hero to a team above</div></div>`;
+    return;
+  }
+
+  const modeLabel = gameMode === '5v5' ? '5v5' : '6v6';
+  let html = `<div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;letter-spacing:1px;text-transform:uppercase;">Analyzing as ${modeLabel}</div><div class="analysis-grid">`;
+
+  // 1. COMP ANALYSIS - Friendly
+  if (friendly.length > 0) {
+    const tanks = friendly.filter(h => h.role === 'tank');
+    const dps = friendly.filter(h => h.role === 'damage');
+    const sups = friendly.filter(h => h.role === 'support');
+    const warnings = [];
+    const teamSize = gameMode === '5v5' ? 5 : 6;
+
+    if (gameMode === '5v5') {
+      // Role Queue warnings
+      if (tanks.length === 0 && friendly.length >= 3) warnings.push("No tank — your team lacks frontline presence and space creation.");
+      if (sups.length === 0 && friendly.length >= 3) warnings.push("No support — your team will struggle to sustain through fights.");
+      if (sups.length === 1 && friendly.length >= 4) warnings.push("Only one support — if they go down, your team has no healing.");
+      if (dps.length === 0 && friendly.length >= 3) warnings.push("No DPS — you may lack the damage to secure kills.");
+    } else {
+      // 6v6 Open Queue warnings — more flexible
+      if (tanks.length === 0 && friendly.length >= 3) warnings.push("No tank — consider adding frontline presence.");
+      if (tanks.length >= 3) warnings.push("3+ tanks — heavy frontline but you may lack damage output to finish kills.");
+      if (sups.length === 0 && friendly.length >= 3) warnings.push("No support — your team will struggle to sustain.");
+      if (dps.length >= 4) warnings.push("4+ DPS — you'll likely get run over without sustain or a frontline.");
+      if (tanks.length === 2) warnings.push("Double tank — strong in 6v6! Stalwart sub-roles stack well for brawl comps.");
+    }
+
+    // Check for hitscan
+    const hitscanHeroes = ['Ashe','Cassidy','Soldier: 76','Sojourn','Widowmaker','Bastion'];
+    const hasHitscan = friendly.some(h => hitscanHeroes.includes(h.name));
+    if (!hasHitscan && friendly.length >= 3) warnings.push("No hitscan DPS — you'll struggle against Pharah, Echo, and aerial threats.");
+
+    // Check for main healer
+    const mainHealers = ['Ana','Baptiste','Moira','Kiriko','Lúcio','Mercy','Wuyang','Mizuki','Jetpack Cat'];
+    const hasMH = friendly.some(h => mainHealers.includes(h.name));
+
+    // Detect comp archetype
+    const diveHeroes = ['D.Va','Winston','Wrecking Ball','Genji','Tracer','Sombra','Venture','Kiriko','Lúcio','Ana'];
+    const pokeHeroes = ['Sigma','Domina','Ashe','Widowmaker','Sojourn','Hanzo','Ana','Baptiste','Zenyatta'];
+    const brawlHeroes = ['Reinhardt','Zarya','Junker Queen','Hazard','Mauga','Reaper','Mei','Lúcio','Brigitte','Moira'];
+
+    const diveCount = friendly.filter(h => diveHeroes.includes(h.name)).length;
+    const pokeCount = friendly.filter(h => pokeHeroes.includes(h.name)).length;
+    const brawlCount = friendly.filter(h => brawlHeroes.includes(h.name)).length;
+    let archetype = 'Mixed';
+    if (diveCount >= pokeCount && diveCount >= brawlCount && diveCount >= 2) archetype = 'Dive';
+    else if (pokeCount >= diveCount && pokeCount >= brawlCount && pokeCount >= 2) archetype = 'Poke';
+    else if (brawlCount >= diveCount && brawlCount >= pokeCount && brawlCount >= 2) archetype = 'Brawl';
+
+    html += `<div class="analysis-card">
+      <div class="analysis-card-title"><div class="dot" style="background:var(--accent-blue)"></div> Your Comp: ${archetype}</div>
+      <ul>${warnings.length > 0 ? warnings.map(w => `<li>${w}</li>`).join('') : '<li>Composition looks solid!</li>'}</ul>
+    </div>`;
+
+    // Synergy combos — actionable plays
+    const foundCombos = [];
+    for (let i = 0; i < friendly.length; i++) {
+      for (let j = i+1; j < friendly.length; j++) {
+        const combo = SYNERGY_COMBOS.find(c =>
+          (c.heroes.includes(friendly[i].name) && c.heroes.includes(friendly[j].name))
+        );
+        if (combo) foundCombos.push(combo);
+      }
+    }
+    // Also show generic synergy pairs that don't have a specific combo
+    const genericSynergies = [];
+    for (let i = 0; i < friendly.length; i++) {
+      for (let j = i+1; j < friendly.length; j++) {
+        if (friendly[i].synergies.includes(friendly[j].name) || friendly[j].synergies.includes(friendly[i].name)) {
+          const hasCombo = foundCombos.some(c => c.heroes.includes(friendly[i].name) && c.heroes.includes(friendly[j].name));
+          if (!hasCombo) genericSynergies.push(`${friendly[i].name} + ${friendly[j].name}`);
+        }
+      }
+    }
+
+    if (foundCombos.length > 0 || genericSynergies.length > 0) {
+      html += `<div class="analysis-card" style="grid-column: 1 / -1">
+        <div class="analysis-card-title"><div class="dot" style="background:var(--success)"></div> Team Combos & Synergies</div>
+        ${foundCombos.map(c => `
+          <div class="synergy-combo-card">
+            <div class="combo-heroes">${c.heroes.join(' + ')}</div>
+            <div class="combo-name">${c.name}</div>
+            <div class="combo-desc">${c.play}</div>
+          </div>
+        `).join('')}
+        ${genericSynergies.length > 0 ? `<div style="margin-top:8px;font-size:13px;color:var(--text-muted)">Also synergize: ${genericSynergies.join(' · ')}</div>` : ''}
+      </div>`;
+    }
+
+    // PERSONAL BRIEFING — only if user marked "This is me"
+    const myHero = myHeroSlot !== null ? friendlyTeam[myHeroSlot] : null;
+    if (myHero) {
+      const briefingItems = [];
+
+      // What to do based on role
+      if (myHero.role === 'tank') {
+        briefingItems.push({ tag:'do', text:`As <strong>${myHero.name}</strong>, you set the pace. Your engages determine when your team fights. Call out when you're going in.` });
+      } else if (myHero.role === 'damage') {
+        briefingItems.push({ tag:'do', text:`As <strong>${myHero.name}</strong>, your job is to secure kills and create pressure. Focus the targets your tank creates space against.` });
+      } else if (myHero.role === 'support') {
+        briefingItems.push({ tag:'do', text:`As <strong>${myHero.name}</strong>, keep your tank alive first, then enable your DPS. Staying alive is your highest priority — a dead healer loses fights.` });
+      }
+
+      // Combos involving MY hero
+      const myCombos = foundCombos.filter(c => c.heroes.includes(myHero.name));
+      myCombos.forEach(c => {
+        const partner = c.heroes.find(h => h !== myHero.name);
+        briefingItems.push({ tag:'combo', text:`<strong>${c.name}</strong> with ${partner} — ${c.play}` });
+      });
+
+      // Enemies that counter me
+      if (enemy.length > 0) {
+        const myThreats = enemy.filter(e => myHero.counteredBy.includes(e.name));
+        myThreats.forEach(e => {
+          briefingItems.push({ tag:'avoid', text:`<strong>${e.name}</strong> counters you. ${
+            e.role === 'tank' ? `Don't take extended 1v1s against them.` :
+            e.role === 'damage' ? `Track their position and avoid their sightlines.` :
+            `Be careful when they have cooldowns up.`
+          }` });
+        });
+
+        // Enemies I'm strong against
+        const myTargets = enemy.filter(e =>
+          e.counteredBy.includes(myHero.name) ||
+          myHero.strongVs.some(sv => e.name.includes(sv) || sv.includes(e.name))
+        );
+        myTargets.forEach(e => {
+          briefingItems.push({ tag:'do', text:`You're strong vs <strong>${e.name}</strong>. Look for opportunities to pressure or duel them.` });
+        });
+
+        // Key ability interactions
+        if (myHero.name === 'Kiriko' && enemy.some(e => e.name === 'Ana')) {
+          briefingItems.push({ tag:'watch', text:`Enemy Ana — save Protection Suzu to cleanse anti-nade off your tank. This is your highest-value play.` });
+        }
+        if (myHero.name === 'Ana' && enemy.some(e => ['Roadhog','Mauga','Junker Queen'].includes(e.name))) {
+          briefingItems.push({ tag:'do', text:`Anti-nade the enemy ${enemy.find(e => ['Roadhog','Mauga','Junker Queen'].includes(e.name)).name} during their self-heal. This cripples them.` });
+        }
+        if (myHero.name === 'D.Va' && enemy.some(e => e.name === 'Ana')) {
+          briefingItems.push({ tag:'do', text:`Eat Ana's Biotic Grenade with Defense Matrix. This single play can win team fights.` });
+        }
+        if (myHero.name === 'D.Va' && enemy.some(e => e.name === 'Ashe')) {
+          briefingItems.push({ tag:'do', text:`Eat Ashe's Dynamite with Defense Matrix. Denying burn damage is huge value.` });
+        }
+        if (['Zenyatta','Ana','Mercy'].includes(myHero.name) && enemy.some(e => ['Tracer','Genji','Sombra'].includes(e.name))) {
+          const flanker = enemy.find(e => ['Tracer','Genji','Sombra'].includes(e.name));
+          briefingItems.push({ tag:'watch', text:`Enemy <strong>${flanker.name}</strong> will target you. Stay near your team and save cooldowns for self-peel. Call out when they dive you.` });
+        }
+        if (myHero.name === 'Sigma' && enemy.some(e => ['Symmetra','Zarya'].includes(e.name))) {
+          const beamer = enemy.find(e => ['Symmetra','Zarya'].includes(e.name));
+          briefingItems.push({ tag:'avoid', text:`<strong>${beamer.name}</strong>'s beam goes through your barrier. Keep distance and don't let them ramp up damage on you.` });
+        }
+        if (myHero.name === 'Reinhardt' && enemy.some(e => ['Pharah','Bastion','Reaper'].includes(e.name))) {
+          briefingItems.push({ tag:'watch', text:`You're being hard-countered. If you can't close distance, consider swapping to a tank with more range like Sigma or D.Va.` });
+        }
+      }
+
+      html += `<div class="my-briefing" style="grid-column: 1 / -1">
+        <div class="my-briefing-title">★ Your Briefing — ${myHero.name}</div>
+        ${briefingItems.map(item => `
+          <div class="my-briefing-item">
+            <span class="priority-tag ${item.tag}">${item.tag === 'do' ? '✓ DO' : item.tag === 'avoid' ? '✕ AVOID' : item.tag === 'combo' ? '⚡ COMBO' : '👁 WATCH'}</span>
+            ${item.text}
+          </div>
+        `).join('')}
+        ${briefingItems.length === 0 ? '<div class="my-briefing-item" style="color:var(--text-muted)">Add enemies to get personalized matchup advice.</div>' : ''}
+      </div>`;
+    }
+  }
+
+  // 2. ENEMY COMP ANALYSIS
+  if (enemy.length > 0) {
+    const threats = [];
+    const enemyRoles = { tank: enemy.filter(h=>h.role==='tank').length, damage: enemy.filter(h=>h.role==='damage').length, support: enemy.filter(h=>h.role==='support').length };
+
+    // Detect enemy archetype
+    const diveHeroes = ['D.Va','Winston','Wrecking Ball','Genji','Tracer','Sombra','Venture','Kiriko','Lúcio'];
+    const pokeHeroes = ['Sigma','Domina','Ashe','Widowmaker','Sojourn','Hanzo','Ana','Baptiste','Zenyatta'];
+    const brawlHeroes = ['Reinhardt','Zarya','Junker Queen','Hazard','Mauga','Reaper','Mei','Lúcio','Brigitte','Moira'];
+
+    const eDive = enemy.filter(h => diveHeroes.includes(h.name)).length;
+    const ePoke = enemy.filter(h => pokeHeroes.includes(h.name)).length;
+    const eBrawl = enemy.filter(h => brawlHeroes.includes(h.name)).length;
+    let enemyArchetype = 'Mixed';
+    if (eDive >= ePoke && eDive >= eBrawl && eDive >= 2) enemyArchetype = 'Dive';
+    else if (ePoke >= eDive && ePoke >= eBrawl && ePoke >= 2) enemyArchetype = 'Poke';
+    else if (eBrawl >= eDive && eBrawl >= ePoke && eBrawl >= 2) enemyArchetype = 'Brawl';
+
+    enemy.forEach(e => {
+      if (['Widowmaker','Ashe','Sojourn','Hanzo'].includes(e.name)) threats.push(`${e.name} — stay out of sight lines, use cover`);
+      if (['Tracer','Genji','Sombra'].includes(e.name)) threats.push(`${e.name} — protect your supports, peel when they dive`);
+      if (['Ana'].includes(e.name)) threats.push(`Ana — watch for anti-nade, it shuts down healing`);
+      if (['Zarya'].includes(e.name)) threats.push(`Zarya — don't shoot bubbles unless you can burn through quickly`);
+      if (['Bastion'].includes(e.name)) threats.push(`Bastion — flank or use barriers, don't fight head-on`);
+      if (['Domina'].includes(e.name)) threats.push(`Domina — she controls long sightlines, break her barrier segments`);
+    });
+
+    html += `<div class="analysis-card">
+      <div class="analysis-card-title"><div class="dot" style="background:var(--danger)"></div> Enemy Comp: ${enemyArchetype}</div>
+      <ul>${threats.length > 0 ? threats.map(t => `<li>${t}</li>`).join('') : `<li>Enemy running ${enemyArchetype} composition</li>`}</ul>
+    </div>`;
+  }
+
+  // 3. COUNTER PICKS / SWITCH SUGGESTIONS
+  if (enemy.length > 0) {
+    const switchSuggestions = [];
+    // Only exclude heroes already on YOUR team — mirror picks are legal in OW
+    const friendlyNames = friendlyTeam.filter(Boolean).map(h => h.name);
+
+    // Find heroes that counter the most enemy heroes
+    const counterScores = {};
+    HEROES.forEach(candidate => {
+      if (friendlyNames.includes(candidate.name)) return; // already on your team
+      // In 5v5, also check if there's a valid role slot available
+      if (gameMode === '5v5') {
+        const slotDefs = getSlotDefs();
+        const hasSlot = findSlotForRole(friendlyTeam, slotDefs, candidate.role) !== -1;
+        if (!hasSlot && friendlyTeam.filter(Boolean).length > 0) {
+          // No open slot for this role — still show but deprioritize
+        }
+      }
+      let score = 0;
+      enemy.forEach(e => {
+        if (e.counteredBy.includes(candidate.name)) score += 2;
+        if (candidate.strongVs.some(sv => e.name.includes(sv) || sv.includes(e.name))) score += 1;
+      });
+      // Bonus if candidate synergizes with friendly team
+      const friendly = friendlyTeam.filter(Boolean);
+      friendly.forEach(f => {
+        if (f.synergies.includes(candidate.name) || candidate.synergies.includes(f.name)) score += 0.5;
+      });
+      if (score > 0) counterScores[candidate.name] = { score, hero: candidate };
+    });
+
+    const topCounters = Object.entries(counterScores)
+      .sort((a,b) => b[1].score - a[1].score)
+      .slice(0, 5);
+
+    if (topCounters.length > 0) {
+      const enemyNames = enemy.map(e => e.name);
+      html += `<div class="analysis-card" style="grid-column: 1 / -1">
+        <div class="analysis-card-title"><div class="dot" style="background:var(--accent-orange)"></div> Recommended Picks vs Enemy</div>
+        ${topCounters.map(([name, data]) => {
+          const counters = enemy.filter(e => e.counteredBy.includes(name)).map(e => e.name);
+          const strong = enemy.filter(e => data.hero.strongVs.some(sv => e.name.includes(sv))).map(e => e.name);
+          const targets = [...new Set([...counters, ...strong])];
+          const isMirror = enemyNames.includes(name);
+          return `<div class="switch-suggestion">
+            <strong>${name}</strong> (${data.hero.role} — ${data.hero.subrole})${isMirror ? ' <span style="font-size:11px;color:var(--warning);">⚡ MIRROR — enemy also running this hero</span>' : ''}
+            <div class="reason">Effective vs: ${targets.join(', ') || 'general value'}</div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }
+  }
+
+  // 4. MATCHUP DETAILS — hero by hero
+  if (friendly.length > 0 && enemy.length > 0) {
+    const matchups = [];
+    friendly.forEach(f => {
+      const countered = enemy.filter(e => f.counteredBy.includes(e.name));
+      const counters = enemy.filter(e => e.counteredBy.includes(f.name));
+      const strong = enemy.filter(e => f.strongVs.some(sv => e.name.includes(sv) || sv.includes(e.name)));
+
+      let status = '✅ Neutral';
+      if (countered.length > counters.length + strong.length) status = '⚠️ Disadvantaged';
+      if (counters.length + strong.length > countered.length) status = '💪 Advantaged';
+      if (countered.length >= 2) status = '🔴 Switch recommended';
+
+      const details = [];
+      if (counters.length > 0) details.push(`Counters: ${counters.map(c=>c.name).join(', ')}`);
+      if (strong.length > 0) details.push(`Strong vs: ${strong.map(c=>c.name).join(', ')}`);
+      if (countered.length > 0) details.push(`Countered by: ${countered.map(c=>c.name).join(', ')}`);
+
+      matchups.push({ hero: f, status, details, bad: countered.length >= 2 });
+    });
+
+    html += `<div class="analysis-card" style="grid-column: 1 / -1">
+      <div class="analysis-card-title"><div class="dot" style="background:var(--accent-cyan)"></div> Hero-by-Hero Matchups</div>
+      ${matchups.map(m => `
+        <div class="switch-suggestion" style="${m.bad ? 'border-color:rgba(239,68,68,0.4);background:rgba(239,68,68,0.06)' : ''}">
+          <strong>${m.hero.name}</strong> ${m.status}
+          ${m.details.map(d => `<div class="reason">${d}</div>`).join('')}
+        </div>
+      `).join('')}
+    </div>`;
+  }
+
+  // 5. FOCUS TARGETS
+  if (friendly.length > 0 && enemy.length > 0) {
+    // Enemies that are countered by the most friendly heroes
+    const focusScores = {};
+    enemy.forEach(e => {
+      let score = 0;
+      friendly.forEach(f => {
+        if (e.counteredBy.includes(f.name)) score += 2;
+        if (f.strongVs.some(sv => e.name.includes(sv) || sv.includes(e.name))) score += 1;
+      });
+      focusScores[e.name] = score;
+    });
+
+    const focusTargets = Object.entries(focusScores)
+      .filter(([,s]) => s > 0)
+      .sort((a,b) => b[1] - a[1]);
+
+    if (focusTargets.length > 0) {
+      html += `<div class="analysis-card">
+        <div class="analysis-card-title"><div class="dot" style="background:#f472b6"></div> Priority Focus Targets</div>
+        <ul>${focusTargets.map(([name, score]) => {
+          const priority = score >= 4 ? '🔴 HIGH' : score >= 2 ? '🟡 MED' : '🟢 LOW';
+          return `<li><strong>${name}</strong> — ${priority} priority`;
+        }).join('')}</ul>
+      </div>`;
+    }
+
+    // Teammates who are most vulnerable
+    const vulnScores = {};
+    friendly.forEach(f => {
+      let score = 0;
+      enemy.forEach(e => {
+        if (f.counteredBy.includes(e.name)) score += 2;
+        if (e.strongVs.some(sv => f.name.includes(sv) || sv.includes(f.name))) score += 1;
+      });
+      vulnScores[f.name] = score;
+    });
+
+    const vulnTargets = Object.entries(vulnScores)
+      .filter(([,s]) => s > 0)
+      .sort((a,b) => b[1] - a[1]);
+
+    if (vulnTargets.length > 0) {
+      html += `<div class="analysis-card">
+        <div class="analysis-card-title"><div class="dot" style="background:#818cf8"></div> Protect Your Vulnerable Heroes</div>
+        <ul>${vulnTargets.map(([name, score]) => {
+          const risk = score >= 4 ? '🔴 HIGH risk' : score >= 2 ? '🟡 MED risk' : '🟢 LOW risk';
+          return `<li><strong>${name}</strong> — ${risk}`;
+        }).join('')}</ul>
+      </div>`;
+    }
+  }
+
+  html += '</div>';
+  resultsEl.innerHTML = html;
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(`${tab.dataset.view}-view`).classList.add('active');
+  });
+});
+
+// Role filter buttons
+document.querySelectorAll('.role-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.role-btn').forEach(b => b.className = 'role-btn');
+    const role = btn.dataset.role;
+    filterRole = role;
+    btn.classList.add(role === 'all' ? 'active-all' : `active-${role}`);
+    renderHeroGrid();
+  });
+});
+
+// Search
+document.getElementById('hero-search').addEventListener('input', e => {
+  searchText = e.target.value;
+  renderHeroGrid();
+});
+
+// Welcome banner
+function goToTab(viewName) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelector(`[data-view="${viewName}"]`).classList.add('active');
+  document.getElementById(`${viewName}-view`).classList.add('active');
+}
+
+function dismissWelcome() {
+  document.getElementById('welcome-banner').classList.add('hidden');
+  try { localStorage.setItem('ow-welcome-dismissed', '1'); } catch(e) {}
+}
+
+// Auto-hide if previously dismissed
+try { if (localStorage.getItem('ow-welcome-dismissed')) document.getElementById('welcome-banner').classList.add('hidden'); } catch(e) {}
+
+// ============================================================
+// MAP DATABASE
+// ============================================================
+const MAPS = [
+  // CONTROL
+  { name:"Antarctic Peninsula", mode:"Control", location:"Antarctica",
+    recommended:{ tank:["D.Va","Winston","Sigma"], damage:["Tracer","Sojourn","Pharah"], support:["Lúcio","Kiriko","Ana"] },
+    threats:["Widowmaker","Pharah","Lúcio"],
+    strategy:{ attack:"Open sightlines favor poke on Sublevel, while Labs is tighter and rewards brawl. Rotate comps between rounds if needed.",
+      defense:"Environmental kills are possible on Icebreaker — Lúcio boops are deadly near the edges. Control high ground overlooking the point.",
+      general:"Each sub-map plays very differently. Icebreaker has boopable edges, Sublevel has long sightlines, Labs is close-quarters. Be ready to flex heroes between rounds." }},
+  { name:"Busan", mode:"Control", location:"South Korea",
+    recommended:{ tank:["D.Va","Winston","Sigma"], damage:["Pharah","Tracer","Genji","Sojourn"], support:["Lúcio","Kiriko","Ana"] },
+    threats:["Pharah","Lúcio","Widowmaker"],
+    strategy:{ attack:"Sanctuary is tight and favors brawl. Downtown has long sightlines for hitscan. MEKA Base is open with high ground.",
+      defense:"Lúcio is strong on all three sub-maps — speed boost rotations are key. Sanctuary's narrow corridors punish slow comps.",
+      general:"Highly varied map. Sanctuary = brawl, Downtown = poke, MEKA Base = dive or poke. Adapt your comp each round." }},
+  { name:"Ilios", mode:"Control", location:"Greece",
+    recommended:{ tank:["Winston","D.Va","Sigma"], damage:["Pharah","Tracer","Widowmaker"], support:["Lúcio","Kiriko","Mercy"] },
+    threats:["Lúcio","Pharah","Roadhog"],
+    strategy:{ attack:"Well's center hole makes Lúcio/Pharah boops extremely valuable. Lighthouse has cliff edges on three sides. Ruins favors snipers.",
+      defense:"On Well, hold the point and use displacement abilities to get environmental kills. On Ruins, take the high ground and snipe.",
+      general:"The most boop-heavy map in the game. Heroes with knockback (Lúcio, Pharah, Roadhog hook) get massive value. Ruins is the exception — that's sniper territory." }},
+  { name:"Lijiang Tower", mode:"Control", location:"China",
+    recommended:{ tank:["Winston","D.Va","Wrecking Ball"], damage:["Tracer","Genji","Pharah","Reaper"], support:["Lúcio","Kiriko","Moira"] },
+    threats:["Pharah","Reaper","Lúcio"],
+    strategy:{ attack:"Night Market and Garden both have indoor/outdoor transitions — use mobile heroes to control rotations. Control Center is close-quarters brawl.",
+      defense:"Night Market bridge is a key chokepoint. Garden's pavilion point has a central pillar for cover. Control Center rewards AOE damage.",
+      general:"Dive is historically dominant here. Winston + Tracer/Genji with Lúcio speed is the classic Lijiang comp. Control Center is the exception — brawl can work there." }},
+  { name:"Nepal", mode:"Control", location:"Nepal",
+    recommended:{ tank:["Winston","D.Va","Sigma"], damage:["Pharah","Tracer","Widowmaker","Sojourn"], support:["Lúcio","Ana","Kiriko"] },
+    threats:["Pharah","Widowmaker","Lúcio"],
+    strategy:{ attack:"Village is tight, Shrine has high ground control, Sanctum has boopable edges. Each requires a different approach.",
+      defense:"Sanctum's pit makes Lúcio essential. Shrine's elevated point favors snipers and heroes who control high ground. Village is brawl-friendly.",
+      general:"Another Control map with huge variance between rounds. Sanctum = environmental kills, Shrine = high ground poke, Village = close-range brawl." }},
+  { name:"Oasis", mode:"Control", location:"Iraq",
+    recommended:{ tank:["D.Va","Winston","Sigma"], damage:["Pharah","Tracer","Sojourn","Genji"], support:["Lúcio","Kiriko","Ana"] },
+    threats:["Pharah","Widowmaker","Lúcio"],
+    strategy:{ attack:"City Center has cars that deal damage — use them to your advantage. University has long sightlines. Gardens has a jump pad and boopable pit.",
+      defense:"On Gardens, control the jump pad area — it's a key rotation path. University's pillars provide cover against snipers.",
+      general:"City Center is unique because of the traffic hazard. Gardens' jump pad enables creative flanks. University is the most standard poke map of the three." }},
+  { name:"Samoa", mode:"Control", location:"Samoa",
+    recommended:{ tank:["D.Va","Sigma","Winston"], damage:["Sojourn","Tracer","Ashe","Pharah"], support:["Kiriko","Lúcio","Ana"] },
+    threats:["Ashe","Pharah","Widowmaker"],
+    strategy:{ attack:"Beach has open sightlines that favor hitscan. Downtown is more enclosed and rewards flankers. Volcano has high ground and environmental edges.",
+      defense:"Beach requires strong barrier play or natural cover usage. Downtown's enclosed spaces are ideal for brawl or dive.",
+      general:"One of the newer Control maps. Beach is poke-dominant, Downtown favors dive, and Volcano has environmental kill potential. Flex between rounds." }},
+
+  // ESCORT
+  { name:"Circuit Royal", mode:"Escort", location:"Monaco",
+    recommended:{ tank:["Sigma","Domina","D.Va"], damage:["Ashe","Widowmaker","Sojourn","Hanzo"], support:["Ana","Baptiste","Kiriko"] },
+    threats:["Widowmaker","Ashe","Hanzo"],
+    strategy:{ attack:"Long sightlines dominate this map. Push with barriers or use off-angles. The hotel interior on Point B is one of the few close-range areas.",
+      defense:"Set up on high ground with hitscan. The balconies overlooking the payload path give huge advantage. Rotate to maintain sightlines.",
+      general:"THE sniper map. Hitscan and poke comps dominate. If you can't run Widowmaker or Ashe, use Sigma/Domina barriers to break sightlines. Brawl struggles hard here." }},
+  { name:"Dorado", mode:"Escort", location:"Mexico",
+    recommended:{ tank:["Sigma","Reinhardt","D.Va"], damage:["Ashe","Sojourn","Junkrat","Pharah"], support:["Ana","Kiriko","Baptiste"] },
+    threats:["Pharah","Ashe","Bastion"],
+    strategy:{ attack:"First point has a tight choke — Junkrat/Pharah excel here. Second street phase opens up for hitscan. Final point is close-quarters.",
+      defense:"First point defense on the high ground above the arch is extremely strong. Rotate through the buildings to maintain elevation advantage.",
+      general:"Transitions from tight chokes to open streets to close-quarters. Versatile heroes like Ashe and Sigma work across all phases. Consider swapping between points." }},
+  { name:"Havana", mode:"Escort", location:"Cuba",
+    recommended:{ tank:["Sigma","D.Va","Domina"], damage:["Ashe","Widowmaker","Sojourn","Bastion"], support:["Ana","Baptiste","Mercy"] },
+    threats:["Widowmaker","Bastion","Ashe"],
+    strategy:{ attack:"Long open streets. Push with barriers or use Mercy-pocketed hitscan. The rum distillery section is the only real close-range area.",
+      defense:"Hold high ground along the route. The first point defense overlooking the archway is very strong. Fort section on final point favors bunker.",
+      general:"Very poke-heavy map with long sightlines. Hitscan is almost mandatory. Brawl comps struggle on first and second points but can work on the final fort section." }},
+  { name:"Junkertown", mode:"Escort", location:"Australia",
+    recommended:{ tank:["Sigma","Reinhardt","Domina"], damage:["Ashe","Bastion","Sojourn","Junkrat"], support:["Ana","Baptiste","Mercy"] },
+    threats:["Bastion","Widowmaker","Ashe"],
+    strategy:{ attack:"First point is a long straight road — Bastion/poke is classic here. Second point winds through the town. Third point is indoors.",
+      defense:"On first point, hold high ground on the right side. Sniper nests and off-angles along the straight road are very strong. Third point is tight — brawl works.",
+      general:"Famous for Bastion-on-payload comps on first point. Transitions from open to enclosed. Pirate Ship (Bastion + shield + heals on payload) still works in lower ranks." }},
+  { name:"Rialto", mode:"Escort", location:"Italy",
+    recommended:{ tank:["Sigma","D.Va","Reinhardt"], damage:["Ashe","Widowmaker","Pharah","Sojourn"], support:["Ana","Mercy","Baptiste"] },
+    threats:["Widowmaker","Ashe","Pharah"],
+    strategy:{ attack:"The bridge at first point is a key sightline. Second point has flanking routes through buildings. Final point is close-quarters under the bridge.",
+      defense:"First point bridge defense is extremely strong with hitscan. Second point has multiple off-angles from balconies.",
+      general:"Sightline-heavy on first two points, then collapses into close-quarters at the end. Pharah is strong across the whole map due to open skies." }},
+  { name:"Route 66", mode:"Escort", location:"USA",
+    recommended:{ tank:["Sigma","D.Va","Winston"], damage:["Ashe","Sojourn","Tracer","Widowmaker"], support:["Ana","Kiriko","Baptiste"] },
+    threats:["Widowmaker","Ashe","Bastion"],
+    strategy:{ attack:"Gas station first point has a tight choke on the left and an open right side. Big Earl's is open with high ground. Final cave section is enclosed.",
+      defense:"Sniper positions above the gas station are classic. The train on second point creates natural cover. Use off-angles along the cliffs.",
+      general:"Transitions from open desert to enclosed cave. Starts poke-heavy and ends brawl-friendly. Flexible DPS players who can swap from Ashe to Reaper will shine." }},
+  { name:"Shambali Monastery", mode:"Escort", location:"Nepal",
+    recommended:{ tank:["Sigma","Winston","D.Va"], damage:["Sojourn","Tracer","Ashe","Genji"], support:["Kiriko","Ana","Lúcio"] },
+    threats:["Widowmaker","Tracer","Sojourn"],
+    strategy:{ attack:"First point has verticality — high ground control is critical. The monastery section opens up into long sightlines.",
+      defense:"Defend from elevated positions. The architecture provides strong natural cover for poke-style play.",
+      general:"Mix of elevation changes and medium sightlines. Dive and poke both work. One of the more balanced Escort maps." }},
+  { name:"Watchpoint: Gibraltar", mode:"Escort", location:"Gibraltar",
+    recommended:{ tank:["Sigma","D.Va","Winston"], damage:["Ashe","Sojourn","Tracer","Widowmaker"], support:["Ana","Kiriko","Mercy"] },
+    threats:["Widowmaker","Ashe","Pharah"],
+    strategy:{ attack:"Updated in Season 1 with widened openings and new ramps that favor hitscan. Push through cave section aggressively. Server room is close-quarters.",
+      defense:"Hold the high ground on the hangar. The new sightlines from the Season 1 update favor hitscan precision — Ashe and Sigma are dominant here.",
+      general:"Season 1 rework made this more poke-friendly. Sigma and Ashe lead on this map per current meta data. The server room at the end still rewards brawl." }},
+
+  // FLASHPOINT
+  { name:"New Junk City", mode:"Flashpoint", location:"Australia",
+    recommended:{ tank:["D.Va","Winston","Zarya"], damage:["Tracer","Genji","Sojourn","Reaper"], support:["Lúcio","Kiriko","Moira"] },
+    threats:["Tracer","Reaper","Sombra"],
+    strategy:{ attack:"Multiple capture points spawn across the map — mobility is king. Rotate quickly between points. Don't commit too hard to one fight.",
+      defense:"N/A — Flashpoint has no attack/defense. Both teams race to capture points. Speed wins.",
+      general:"Flashpoint rewards mobile comps that can rotate fast. Dive is dominant. Slow brawl comps get outrotated. Lúcio speed boost is almost mandatory." }},
+  { name:"Suravasa", mode:"Flashpoint", location:"India",
+    recommended:{ tank:["D.Va","Winston","Wrecking Ball"], damage:["Tracer","Genji","Sojourn","Sombra"], support:["Lúcio","Kiriko","Ana"] },
+    threats:["Tracer","Sombra","Genji"],
+    strategy:{ attack:"Tight corridors between capture zones. Use the interior paths for flanking rotations.",
+      defense:"N/A — race mode. Focus on winning the neutral fight at each point and rotating quickly.",
+      general:"Indoor sections favor close-range heroes, but the rotation paths are long and favor mobile comps. Sombra's stealth is great for contesting." }},
+  { name:"Throne of Anubis", mode:"Flashpoint", location:"Egypt",
+    recommended:{ tank:["D.Va","Winston","Sigma"], damage:["Tracer","Sojourn","Ashe","Genji"], support:["Lúcio","Kiriko","Ana"] },
+    threats:["Tracer","Widowmaker","Sojourn"],
+    strategy:{ attack:"More open than other Flashpoint maps — sightlines exist between zones. Hitscan is viable alongside dive.",
+      defense:"N/A — race mode. Use the open sightlines to pick enemies during rotations between points.",
+      general:"The most aim-friendly Flashpoint map. Mix of dive speed and poke precision works well. More flexibility than New Junk City or Suravasa." }},
+
+  // HYBRID
+  { name:"Blizzard World", mode:"Hybrid", location:"USA",
+    recommended:{ tank:["Sigma","D.Va","Reinhardt"], damage:["Ashe","Sojourn","Junkrat","Pharah"], support:["Ana","Kiriko","Baptiste"] },
+    threats:["Pharah","Ashe","Bastion"],
+    strategy:{ attack:"First point choke is tight — break through left or right, don't funnel through center. Escort phase opens up significantly.",
+      defense:"Hold high ground above the choke on first point. Junkrat spam through the arch is effective. Rotate to payload defense after cap.",
+      general:"First point is the hardest part. Once capped, the escort phase transitions from open to enclosed. Received a sunset variation in Season 1." }},
+  { name:"Eichenwalde", mode:"Hybrid", location:"Germany",
+    recommended:{ tank:["Reinhardt","Sigma","D.Va"], damage:["Ashe","Junkrat","Pharah","Sojourn"], support:["Ana","Lúcio","Baptiste"] },
+    threats:["Junkrat","Bastion","Widowmaker"],
+    strategy:{ attack:"The bridge choke on first point is one of the tightest in the game. Flank through the building on the left or use Pharah/dive to bypass.",
+      defense:"Bridge defense is legendary. Junkrat and Bastion shred here. Once payload enters the castle, brawl comps excel in the tight interior.",
+      general:"Split into two very different halves. Outdoor = poke and spam. Castle interior = brawl and close-quarters chaos. Reinhardt is strongest on the castle phase." }},
+  { name:"Hollywood", mode:"Hybrid", location:"USA",
+    recommended:{ tank:["Sigma","D.Va","Reinhardt"], damage:["Ashe","Sojourn","Cassidy","Pharah"], support:["Ana","Kiriko","Baptiste"] },
+    threats:["Widowmaker","Ashe","Pharah"],
+    strategy:{ attack:"First point has a cafe flank and a main door push. Streets phase has medium sightlines. Final soundstage is enclosed.",
+      defense:"Cafe high ground is the key defensive position on first point. Streets phase favors off-angles from balconies.",
+      general:"Very balanced map that works for most comp styles. Poke on streets, brawl on point/soundstage. One of the best maps for learning the game." }},
+  { name:"King's Row", mode:"Hybrid", location:"England",
+    recommended:{ tank:["Reinhardt","Zarya","Sigma"], damage:["Reaper","Ashe","Sojourn","Mei"], support:["Ana","Lúcio","Brigitte"] },
+    threats:["Reaper","Mei","Bastion"],
+    strategy:{ attack:"Tight streets favor brawl and close-range combat. Push through the hotel or go left through the side alley. Speed boost engages are very strong.",
+      defense:"Hold the choke at the statue. Streets phase is all about controlling the tight corridors. Mei walls can split pushes effectively.",
+      general:"The quintessential brawl map. Reinhardt + Lúcio speed boost is the classic King's Row combo. Tight streets make poke and snipers less effective. Reaper feasts here." }},
+  { name:"Midtown", mode:"Hybrid", location:"USA (NYC)",
+    recommended:{ tank:["Sigma","D.Va","Reinhardt"], damage:["Sojourn","Ashe","Tracer","Cassidy"], support:["Ana","Kiriko","Baptiste"] },
+    threats:["Widowmaker","Ashe","Tracer"],
+    strategy:{ attack:"First point in Grand Central has sightlines from multiple angles. Escort through the streets has medium-range combat.",
+      defense:"Hold the balconies inside Grand Central. Streets defense uses the buildings for off-angles and rotations.",
+      general:"Mix of open interior (Grand Central) and NYC streets. Versatile map — most comp styles work. Hitscan is slightly favored due to medium sightlines." }},
+  { name:"Numbani", mode:"Hybrid", location:"Nigeria",
+    recommended:{ tank:["D.Va","Sigma","Winston"], damage:["Tracer","Sojourn","Ashe","Pharah"], support:["Ana","Kiriko","Mercy"] },
+    threats:["Pharah","Widowmaker","Tracer"],
+    strategy:{ attack:"First point has strong high ground positions. Use D.Va/Winston to contest them. Escort phase has open streets with flanking routes.",
+      defense:"The high ground on first point defense is extremely valuable. Hold the balconies and catwalks. Updated in Season 1 with narrative changes.",
+      general:"Open map with lots of verticality. Dive and poke both work. High ground control is the single most important factor." }},
+  { name:"Paraíso", mode:"Hybrid", location:"Brazil",
+    recommended:{ tank:["D.Va","Winston","Sigma"], damage:["Tracer","Sojourn","Pharah","Genji"], support:["Lúcio","Kiriko","Ana"] },
+    threats:["Pharah","Widowmaker","Tracer"],
+    strategy:{ attack:"First point is outdoors with high ground. Escort transitions through tight alleys and opens up at the end.",
+      defense:"Use the elevation on first point. The alley section on escort favors close-range ambushes and Junkrat spam.",
+      general:"Transitions from open to tight to open again. Dive is strong across the whole map. Lúcio gets value from the tight escort sections." }},
+
+  // PUSH
+  { name:"Colosseo", mode:"Push", location:"Italy",
+    recommended:{ tank:["D.Va","Winston","Zarya"], damage:["Tracer","Sojourn","Genji","Reaper"], support:["Lúcio","Kiriko","Ana"] },
+    threats:["Tracer","Widowmaker","Sojourn"],
+    strategy:{ attack:"Push maps are symmetric — control the robot and maintain momentum. Take fights near the robot, don't overextend.",
+      defense:"When defending your barricade, use the buildings for cover and off-angles. Stall the robot with mobile heroes.",
+      general:"Long map with medium sightlines. Speed and mobility matter for rotations. Winning the initial fight at the robot sets the tempo." }},
+  { name:"Esperança", mode:"Push", location:"Portugal",
+    recommended:{ tank:["D.Va","Winston","Sigma"], damage:["Tracer","Sojourn","Ashe","Genji"], support:["Lúcio","Kiriko","Ana"] },
+    threats:["Tracer","Widowmaker","Ashe"],
+    strategy:{ attack:"The center area near the robot is open — poke comps can control it. Side streets offer flanking routes for dive.",
+      defense:"Use the narrow side alleys to ambush pushes. The buildings provide strong off-angle positions.",
+      general:"Mix of open center and tight side routes. The church area is a key landmark for fights. Versatile map for multiple comp styles." }},
+  { name:"New Queen Street", mode:"Push", location:"Canada",
+    recommended:{ tank:["D.Va","Winston","Zarya"], damage:["Tracer","Genji","Sojourn","Reaper"], support:["Lúcio","Kiriko","Moira"] },
+    threats:["Tracer","Reaper","Sombra"],
+    strategy:{ attack:"Tight urban streets favor close-range brawl and dive. Push through the storefronts for flanking angles.",
+      defense:"The streets are narrow enough to set up ambushes. Mei walls and Junkrat traps work well in the tight corridors.",
+      general:"The most brawl-friendly Push map. Close-quarters combat throughout. Less sniper-friendly than Colosseo or Esperança." }},
+  { name:"Runasapi", mode:"Push", location:"Peru",
+    recommended:{ tank:["D.Va","Sigma","Winston"], damage:["Sojourn","Tracer","Ashe","Pharah"], support:["Ana","Kiriko","Lúcio"] },
+    threats:["Pharah","Widowmaker","Ashe"],
+    strategy:{ attack:"Verticality is key — multiple elevation levels along the push path. Take high ground to control the robot's progress.",
+      defense:"Hold the elevated positions along the route. The terraced architecture gives natural defensive cover.",
+      general:"The most vertical Push map. High ground control matters more here than any other Push map. Pharah and heroes with mobility get extra value." }},
+
+  // CLASH
+  { name:"Hanaoka", mode:"Clash", location:"Japan",
+    recommended:{ tank:["D.Va","Winston","Sigma"], damage:["Tracer","Sojourn","Genji","Ashe"], support:["Lúcio","Kiriko","Ana"] },
+    threats:["Tracer","Sojourn","Widowmaker"],
+    strategy:{ attack:"5 capture points in a line. Each point is instant-cap — speed matters. Win the neutral fight at C, then push toward their spawn.",
+      defense:"Respawn advantage increases as the enemy pushes further into your side. Stall and look for a fight to flip momentum.",
+      general:"Clash is all about momentum. Winning one fight leads to snowballing toward the enemy's final points. Mobile comps that win neutral fights thrive." }},
+  { name:"Arcology", mode:"Clash", location:"Futuristic",
+    recommended:{ tank:["D.Va","Sigma","Winston"], damage:["Sojourn","Tracer","Ashe","Genji"], support:["Kiriko","Lúcio","Ana"] },
+    threats:["Sojourn","Widowmaker","Tracer"],
+    strategy:{ attack:"Medium sightlines between capture zones. Push with coordinated team fights — instant capture means you can't trickle.",
+      defense:"Use the architectural cover between points. Regroup and take decisive fights rather than trickling back to contest.",
+      general:"Newer Clash map revealed alongside Season 1 roadmap. Mix of medium-range combat and mobility. Team coordination matters more than individual plays." }}
+];
+
+let selectedMap = null;
+
+function renderMapList() {
+  const listEl = document.getElementById('map-list');
+  const modeOrder = ['Control','Escort','Flashpoint','Hybrid','Push','Clash'];
+  let html = '';
+  modeOrder.forEach(mode => {
+    const maps = MAPS.filter(m => m.mode === mode);
+    if (maps.length === 0) return;
+    html += `<div class="map-mode-group">
+      <div class="map-mode-banner">${mode}<span class="role-count" style="color:var(--text-muted)">${maps.length}</span><div class="mml"></div></div>
+      ${maps.map(m => `
+        <div class="map-item ${selectedMap && selectedMap.name === m.name ? 'active' : ''}"
+             onclick="selectMap('${m.name.replace(/'/g, "\\'")}')">
+          <span class="map-name">${m.name}</span>
+          <span class="map-mode-tag">${m.location}</span>
+        </div>
+      `).join('')}
+    </div>`;
+  });
+  listEl.innerHTML = html;
+}
+
+function selectMap(name) {
+  selectedMap = MAPS.find(m => m.name === name);
+  renderMapList();
+  renderMapDetail();
+}
+
+function renderMapDetail() {
+  const el = document.getElementById('map-detail');
+  if (!selectedMap) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">🗺️</div><div>Select a map to see hero picks, threats & strategy</div></div>`;
+    return;
+  }
+  const m = selectedMap;
+  const heroChip = (name, type) => {
+    const hero = HEROES.find(h => h.name === name);
+    const role = hero ? hero.role : 'damage';
+    const cls = type === 'threat' ? 'threat' : role;
+    return `<span class="map-hero-chip ${cls}" onclick="navigateToHero('${name}')">${name}</span>`;
+  };
+
+  el.innerHTML = `
+    <div class="map-detail-header">
+      <div class="map-detail-name">${m.name}</div>
+      <div class="map-detail-meta">
+        <span>${m.mode}</span> ${m.location}
+      </div>
+    </div>
+
+    <div class="map-section">
+      <div class="map-section-title">Best Picks</div>
+      <div class="map-hero-row">
+        <div class="map-hero-role-label tank">Tank</div>
+        <div class="map-hero-chips">${m.recommended.tank.map(h => heroChip(h, 'pick')).join('')}</div>
+      </div>
+      <div class="map-hero-row">
+        <div class="map-hero-role-label damage">DPS</div>
+        <div class="map-hero-chips">${m.recommended.damage.map(h => heroChip(h, 'pick')).join('')}</div>
+      </div>
+      <div class="map-hero-row">
+        <div class="map-hero-role-label support">Sup</div>
+        <div class="map-hero-chips">${m.recommended.support.map(h => heroChip(h, 'pick')).join('')}</div>
+      </div>
+    </div>
+
+    <div class="map-section">
+      <div class="map-section-title">Watch Out For</div>
+      <div class="map-hero-chips">${m.threats.map(h => heroChip(h, 'threat')).join('')}</div>
+      <p style="margin-top:6px;font-size:12px;color:var(--text-muted)">These heroes thrive on this map — expect to see them and plan accordingly</p>
+    </div>
+
+    <div class="map-section">
+      <div class="map-section-title">Strategy</div>
+      ${m.mode === 'Escort' || m.mode === 'Hybrid' ? `
+        <div class="map-strat-card">
+          <div class="strat-label atk">Attack</div>
+          <p>${m.strategy.attack}</p>
+        </div>
+        <div class="map-strat-card">
+          <div class="strat-label def">Defense</div>
+          <p>${m.strategy.defense}</p>
+        </div>
+      ` : m.mode === 'Flashpoint' ? `
+        <div class="map-strat-card">
+          <div class="strat-label gen">How to Play It</div>
+          <p>${m.strategy.attack}</p>
+        </div>
+      ` : m.mode === 'Clash' ? `
+        <div class="map-strat-card">
+          <div class="strat-label gen">Pushing</div>
+          <p>${m.strategy.attack}</p>
+        </div>
+        <div class="map-strat-card">
+          <div class="strat-label gen">Holding</div>
+          <p>${m.strategy.defense}</p>
+        </div>
+      ` : (m.mode === 'Control' || m.mode === 'Push') ? `
+        <div class="map-strat-card">
+          <div class="strat-label gen">How to Play It</div>
+          <p>${m.strategy.attack}</p>
+        </div>
+        <div class="map-strat-card">
+          <div class="strat-label gen">Positioning</div>
+          <p>${m.strategy.defense}</p>
+        </div>
+      ` : ''}
+      <div class="map-strat-card">
+        <div class="strat-label gen">Key Takeaway</div>
+        <p>${m.strategy.general}</p>
+      </div>
+    </div>
+  `;
+}
+
+function navigateToHero(name) {
+  const hero = HEROES.find(h => h.name === name);
+  if (!hero) return;
+  selectedHero = hero;
+  // Switch to heroes tab
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelector('[data-view="heroes"]').classList.add('active');
+  document.getElementById('heroes-view').classList.add('active');
+  renderHeroGrid();
+  renderHeroDetail();
+  // Scroll to top
+  window.scrollTo(0, 0);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderHeroGrid();
+renderTeamPanel('friendly');
+renderTeamPanel('enemy');
+renderMapList();
+
+// Register service worker for PWA / offline support
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
